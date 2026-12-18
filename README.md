@@ -5,7 +5,7 @@ the correct answer is a third one: **Escobar**. Built as a joke on top of a
 real NLP pipeline: multilingual embeddings plus a softmax head, with an
 honest evaluation harness.
 
-Live demo (runs fully in your browser, no server): GitHub Pages.
+Live demo (runs fully in your browser, no server): **https://aa-blinov.github.io/eskobar-app/**
 
 ## Quick start
 
