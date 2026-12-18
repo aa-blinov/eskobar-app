@@ -75,6 +75,7 @@ python eval_bge.py        # BGE-m3 vs NB on the same split
 python eval_browser.py    # browser model on the same split (ESCOBAR_BROWSER_MODEL)
 python train_bge_head.py  # retrain the server BGE head after new labels
 python eval_browser.py --final  # retrain the browser head, writes web/head*.json
+python evaluate_dataset.py      # dataset quality: duplicates, label noise, leakage, diversity
 python generate_data.py 0 # rebuild train_data.json from hand-labeled data
 ```
 
