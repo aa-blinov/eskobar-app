@@ -47,3 +47,12 @@ def test_touch_targets_min_44px():
 def test_theme_button_cycles_three_modes():
     assert "THEME_MODES.indexOf(themeMode()) + 1" in HTML
     assert "themeMedia.addEventListener('change'" in HTML  # follow OS in auto
+
+
+def test_model_meta_uses_tabular_numerals():
+    """Regression: switching Logreg/MLP changed the accuracy text
+    ('80.3%' vs '81.5%'); with proportional digits the model button
+    resized and the whole switch row shifted by 1-2px. tabular-nums on
+    .model-meta keeps every accuracy string the same width."""
+    meta_css = HTML.split(".model-meta {")[1].split("}")[0]
+    assert "tabular-nums" in meta_css
