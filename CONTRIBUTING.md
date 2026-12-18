@@ -51,3 +51,27 @@ after everyone has forgotten it.
 
 By participating you agree to abide by the
 [Code of Conduct](../CODE_OF_CONDUCT.md).
+
+## Development setup
+
+```bash
+python -m pip install -r requirements-dev.txt   # core + pytest
+python -m pytest tests/ -q                      # 21 tests, no torch needed
+python server.py                                # local UI on :8777
+python -m http.server 8778 --directory web      # browser build on :8778
+```
+
+The optional ML stack (`requirements-ml.txt`) enables the server-side BGE
+backend and browser-head retraining; the test suite runs without it.
+
+## Adding training labels
+
+1. Put new `{"text": ..., "label": ...}` examples in a JSON file
+   (labels: `норм`, `так себе`, `хуйня`). Prefer contrast pairs: the same
+   situation with a different outcome gets a different label.
+2. `python add_living.py your_batch.json` — dedupes against existing data.
+3. `python evaluate_dataset.py` — check the report for label noise and
+   train/test leakage before retraining.
+4. Retrain: `python train_bge_head.py` (server) and
+   `python eval_browser.py --final` per browser model (see AGENTS.md).
+5. `python -m pytest tests/ -q` and `python eval_bge.py` must stay green.

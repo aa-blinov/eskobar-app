@@ -86,6 +86,7 @@ class LogregHead:
         self.l2 = l2
         self.W = None
         self.b = None
+        self.T = 1.0  # temperature scaling (calibrate_heads.py)
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "LogregHead":
         n, dim = X.shape
@@ -105,20 +106,21 @@ class LogregHead:
         return self
 
     def predict_proba(self, x: np.ndarray) -> np.ndarray:
-        logits = x @ self.W + self.b
+        logits = (x @ self.W + self.b) / self.T
         logits -= logits.max()
         p = np.exp(logits)
         return p / p.sum()
 
     def save(self) -> None:
-        np.savez(HEAD_NPZ, W=self.W, b=self.b)
+        np.savez(HEAD_NPZ, W=self.W, b=self.b, T=np.float32(self.T))
         # JSON для браузера: веса + метаданные модели
         HEAD_JSON.write_text(json.dumps({
             "model": MODEL_NAME,
             "classes": CLASSES,
             "W": self.W.tolist(),
             "b": self.b.tolist(),
-        }), encoding="utf-8")
+            "temperature": self.T,
+        }) + "\n", encoding="utf-8")
 
     @classmethod
     def load(cls) -> "LogregHead":
@@ -126,6 +128,7 @@ class LogregHead:
         head = cls()
         head.W = data["W"]
         head.b = data["b"]
+        head.T = float(data["T"]) if "T" in data.files else 1.0
         return head
 
 

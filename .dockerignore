@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.impeccable/
+.git/
+.github/
+docs/
+tests/
+web/
+embeddings_*.npz
+*_head.npz
+*_head.json
+batch*.json
+Dockerfile
+.dockerignore
