@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Теорема Эскобара — классификатор</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  :root {
+    --bg: #fff6e5;
+    --panel: #ffffff;
+    --ink: #141414;
+    --yellow: #ffd500;
+    --pink: #ff90e8;
+    --blue: #78d6ff;
+    --green: #7cfc9b;
+    --red: #ff5c5c;
+    --dim: #6b6353;
+    --border: 3px solid var(--ink);
+    --shadow: 6px 6px 0 var(--ink);
+    --shadow-sm: 4px 4px 0 var(--ink);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scrollbar-color: var(--ink) var(--bg); }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Golos Text', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+  ::selection { background: var(--yellow); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  main { width: 100%; max-width: 720px; }
+
+  header { margin: 24px 0 36px; }
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  h1 .hl {
+    background: var(--yellow);
+    box-shadow: 0 0 0 3px var(--yellow);
+    white-space: nowrap;
+  }
+  .subtitle {
+    display: inline-block;
+    margin-top: 18px;
+    background: var(--panel);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    padding: 10px 16px;
+    font-weight: 600;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .option-row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .option-row input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    border: var(--border);
+    border-radius: 0;
+    color: var(--ink);
+    padding: 12px 14px;
+    font: inherit;
+    font-weight: 600;
+    outline: none;
+  }
+  .option-row input:focus { background: #fff; box-shadow: var(--shadow-sm); }
+  .option-row input::placeholder { color: var(--dim); font-weight: 400; }
+
+  .btn {
+    border: var(--border);
+    border-radius: 0;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 12px 18px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .05s, box-shadow .05s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+  .btn svg { flex: none; }
+  .btn-remove { background: var(--panel); padding: 12px 14px; }
+  .btn-remove:hover { background: var(--red); }
+  .btn-add { width: 100%; background: var(--blue); margin-top: 4px; }
+  .btn-go {
+    width: 100%;
+    margin-top: 18px;
+    padding: 18px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    background: var(--yellow);
+    box-shadow: var(--shadow);
+  }
+  .btn-go:hover { box-shadow: 3px 3px 0 var(--ink); }
+  .btn-go:active { box-shadow: 0 0 0 var(--ink); }
+
+  #error {
+    display: none;
+    margin-top: 16px;
+    background: var(--red);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    padding: 12px 16px;
+    font-weight: 600;
+  }
+
+  #results { display: none; }
+  .result-row { margin-bottom: 20px; }
+  .result-row:last-child { margin-bottom: 0; }
+  .result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .result-option { font-weight: 800; word-break: break-word; }
+  .result-label {
+    flex: none;
+    font-size: .85rem;
+    font-weight: 800;
+    border: 2px solid var(--ink);
+    padding: 2px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .label-норм { background: var(--green); }
+  .label-так-себе { background: var(--yellow); }
+  .label-хуйня { background: var(--red); }
+  .bar-track {
+    height: 26px;
+    background: var(--bg);
+    border: var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0;
+    border-right: 3px solid var(--ink);
+    transition: width .7s cubic-bezier(.22, 1, .36, 1);
+  }
+  .fill-норм { background: var(--green); }
+  .fill-так-себе { background: var(--yellow); }
+  .fill-хуйня { background: var(--red); }
+
+  .proba-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .proba-chip {
+    border: 2px solid var(--ink);
+    padding: 2px 10px;
+    font-size: .8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--panel);
+  }
+  .proba-chip b { font-weight: 800; }
+  .proba-chip.p-норм b { background: var(--green); padding: 0 4px; }
+  .proba-chip.p-так-себе b { background: var(--yellow); padding: 0 4px; }
+  .proba-chip.p-хуйня b { background: var(--red); padding: 0 4px; }
+
+  .teach-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px dashed rgba(20, 20, 20, .25);
+  }
+  .teach-label { font-size: .8rem; font-weight: 600; color: var(--dim); }
+  .teach-btn {
+    border: 2px solid var(--ink);
+    background: var(--panel);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform .05s, box-shadow .05s;
+  }
+  .teach-btn:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .teach-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .teach-btn.t-норм:hover { background: var(--green); }
+  .teach-btn.t-так-себе:hover { background: var(--yellow); }
+  .teach-btn.t-хуйня:hover { background: var(--red); }
+  .teach-note { font-size: .8rem; font-weight: 800; }
+  .teach-note.ok { color: #1d7a3a; }
+  .teach-note.err { color: #b01545; }
+
+  .ml-badge {
+    display: inline-block;
+    margin-top: 14px;
+    background: var(--ink);
+    color: var(--blue);
+    font-size: .75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 4px 12px;
+  }
+
+  #verdict {
+    display: none;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    margin-bottom: 28px;
+    animation: pop .25s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes pop {
+    from { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+  }
+  #verdict.escobar { background: var(--pink); }
+  #verdict.choice { background: var(--green); }
+  #verdict.meh { background: var(--yellow); }
+  #verdict h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+  #verdict p { font-weight: 600; margin: 8px 0; max-width: 65ch; }
+  #verdict .third {
+    display: inline-block;
+    margin-top: 18px;
+    background: var(--ink);
+    color: var(--yellow);
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  #verdict .third span { color: var(--pink); }
+
+  footer {
+    text-align: center;
+    color: var(--dim);
+    font-weight: 600;
+    font-size: .9rem;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 24px 12px; }
+    .panel { padding: 18px; }
+    .result-head { flex-direction: column; gap: 6px; }
+    .result-label { align-self: flex-start; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Теорема <span class="hl">Эскобара</span></h1>
+    <p class="subtitle">«Шо то хуйня, шо это хуйня» — классификатор безальтернативного выбора</p>
+    <br>
+    <span class="ml-badge">ML: Naive Bayes · word+char n-grams · онлайн-дообучение</span>
+  </header>
+
+  <section class="panel">
+    <div id="options"></div>
+    <button class="btn btn-add" id="addBtn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 2v12M2 8h12"/></svg>
+      Добавить вариант
+    </button>
+    <button class="btn btn-go" id="goBtn">Классифицировать</button>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <section class="panel" id="results" aria-live="polite"></section>
+  <section id="verdict" aria-live="polite"></section>
+
+  <footer>Двух вариантов недостаточно. Всегда есть третий — Эскобар.</footer>
+</main>
+
+<script>
+  const optionsEl = document.getElementById('options');
+  const resultsEl = document.getElementById('results');
+  const verdictEl = document.getElementById('verdict');
+  const errorEl = document.getElementById('error');
+
+  function slug(label) {
+    return { 'норм': 'норм', 'так себе': 'так-себе', 'хуйня': 'хуйня' }[label] || 'так-себе';
+  }
+
+  function addOption(value = '') {
+    const row = document.createElement('div');
+    row.className = 'option-row';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Вариант ' + (optionsEl.children.length + 1);
+    input.value = value;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') classify(); });
+    const rm = document.createElement('button');
+    rm.className = 'btn btn-remove';
+    rm.title = 'Удалить вариант';
+    rm.setAttribute('aria-label', 'Удалить вариант');
+    rm.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 2l10 10M12 2L2 12"/></svg>';
+    rm.addEventListener('click', () => {
+      if (optionsEl.children.length > 2) {
+        row.remove();
+        errorEl.style.display = 'none';
+      } else {
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'Минимум 2 варианта — иначе теорема не сработает';
+      }
+    });
+    row.append(input, rm);
+    optionsEl.appendChild(row);
+  }
+
+  async function classify() {
+    errorEl.style.display = 'none';
+    const options = [...optionsEl.querySelectorAll('input')]
+      .map(i => i.value.trim()).filter(Boolean);
+    if (options.length < 2) {
+      errorEl.style.display = 'block';
+      errorEl.textContent = 'Нужно минимум 2 непустых варианта';
+      return;
+    }
+    const resp = await fetch('/api/classify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ options })
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      errorEl.style.display = 'block';
+      errorEl.textContent = data.error || 'Ошибка';
+      return;
+    }
+    render(data);
+  }
+
+  async function sendFeedback(option, label, noteEl) {
+    noteEl.className = 'teach-note';
+    noteEl.textContent = '…';
+    try {
+      const resp = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ option, label })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Ошибка');
+      noteEl.className = 'teach-note ok';
+      noteEl.textContent = '✓ модель дообучена и сохранена';
+      classify();  // пересчитываем с обновлённой моделью
+    } catch (e) {
+      noteEl.className = 'teach-note err';
+      noteEl.textContent = '✗ ' + e.message;
+    }
+  }
+
+  function render(data) {
+    resultsEl.style.display = 'block';
+    resultsEl.innerHTML = '';
+    data.results.forEach(r => {
+      const s = slug(r.label);
+      const row = document.createElement('div');
+      row.className = 'result-row';
+      row.innerHTML = `
+        <div class="result-head">
+          <span class="result-option"></span>
+          <span class="result-label label-${s}">P(хуйня)=${r.score}% — ${r.label}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-${s}"></div></div>
+        <div class="proba-row"></div>
+        <div class="teach-row">
+          <span class="teach-label">Модель ошиблась? Разметь:</span>
+        </div>`;
+      row.querySelector('.result-option').textContent = r.option;
+
+      const probaRow = row.querySelector('.proba-row');
+      for (const [cls, pct] of Object.entries(r.proba)) {
+        const chip = document.createElement('span');
+        chip.className = `proba-chip p-${slug(cls)}`;
+        chip.innerHTML = `${cls} <b>${pct}%</b>`;
+        probaRow.appendChild(chip);
+      }
+
+      const teachRow = row.querySelector('.teach-row');
+      const note = document.createElement('span');
+      for (const cls of ['норм', 'так себе', 'хуйня']) {
+        const btn = document.createElement('button');
+        btn.className = `teach-btn t-${slug(cls)}`;
+        btn.textContent = cls;
+        btn.addEventListener('click', () => sendFeedback(r.option, cls, note));
+        teachRow.appendChild(btn);
+      }
+      teachRow.appendChild(note);
+
+      resultsEl.appendChild(row);
+      const fill = row.querySelector('.bar-fill');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fill.style.width = r.score + '%';
+      }));
+    });
+
+    verdictEl.style.display = 'block';
+    verdictEl.className = data.kind;
+    verdictEl.innerHTML = '';
+    const h2 = document.createElement('h2');
+    h2.textContent = data.title;
+    verdictEl.appendChild(h2);
+    data.lines.forEach(line => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      verdictEl.appendChild(p);
+    });
+    if (data.kind === 'escobar') {
+      const third = document.createElement('div');
+      third.className = 'third';
+      third.innerHTML = 'Третий вариант: <span>ЭСКОБАР</span>';
+      verdictEl.appendChild(third);
+    }
+    verdictEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.getElementById('addBtn').addEventListener('click', () => addOption());
+  document.getElementById('goBtn').addEventListener('click', classify);
+
+  addOption('legacy monolith на костылях');
+  addOption('переписать всё на микросервисы');
+</script>
+</body>
+</html>
