@@ -176,6 +176,18 @@
   html[data-theme="dark"] #verdict.meh h2 { color: #141414; }
   html[data-theme="dark"] #verdict p { color: #141414; }
   html[data-theme="dark"] .label-0, html[data-theme="dark"] .label-1, html[data-theme="dark"] .label-2 { color: #141414; }
+  /* Accent surfaces (yellow/blue/red) are light in BOTH themes, so in dark
+     theme they must keep dark ink text — otherwise light --ink inherits
+     and gives white-on-yellow (~1.25:1). Measured with WCAG formula. */
+  html[data-theme="dark"] .lang-btn.active,
+  html[data-theme="dark"] .head-btn.active,
+  html[data-theme="dark"] .model-btn.active,
+  html[data-theme="dark"] .model-btn.active .model-meta,
+  html[data-theme="dark"] .btn-add,
+  html[data-theme="dark"] .btn-go,
+  html[data-theme="dark"] #status,
+  html[data-theme="dark"] #error,
+  html[data-theme="dark"] .btn-remove:hover:not(:disabled) { color: #141414; }
   /* ---------- Responsive: tablet, phone, touch ---------- */
   /* Tablet: denser than desktop, single column kept, roomier touch targets. */
   @media (min-width: 641px) and (max-width: 1024px) {
