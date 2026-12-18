@@ -56,3 +56,15 @@ def test_model_meta_uses_tabular_numerals():
     .model-meta keeps every accuracy string the same width."""
     meta_css = HTML.split(".model-meta {")[1].split("}")[0]
     assert "tabular-nums" in meta_css
+
+
+def test_dark_theme_accent_surfaces_keep_dark_text():
+    """Regression: in dark theme --ink becomes light, and accent surfaces
+    (yellow/blue/red) are light in BOTH themes — so active buttons, btn-go,
+    btn-add, status/error inherited white text on yellow (~1.25:1 WCAG).
+    The dark-theme block must pin dark ink text on every accent surface."""
+    dark_block = HTML.split('html[data-theme="dark"] {')[1]
+    for selector in (".lang-btn.active", ".head-btn.active", ".model-btn.active",
+                     ".btn-add", ".btn-go", "#status", "#error"):
+        assert f'html[data-theme="dark"] {selector}' in dark_block, selector
+    assert "color: #141414" in dark_block

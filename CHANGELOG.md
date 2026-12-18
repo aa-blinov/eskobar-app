@@ -25,7 +25,7 @@ All notable changes to eskobar-app. Versions are ordered newest first.
   single-column phone layout with full-width controls, 44px touch targets
   and 16px inputs on coarse pointers (no iOS zoom-on-focus). Verified with
   playwright at 390×844 / 768×1024 / 1280×800 in both color schemes.
-- Test suite: 37 pytest tests covering the NB model, all classification
+- Test suite: 38 pytest tests covering the NB model, all classification
   heads (logreg and MLP, including int8 quantization, temperature-scaling
   and head-artifact-sync regressions), dataset quality (label noise,
   leakage), and the HTTP server routing.
@@ -73,6 +73,11 @@ All notable changes to eskobar-app. Versions are ordered newest first.
 
 ### Fixed
 
+- Dark theme had white text on accent surfaces (WCAG ~1.25:1 on yellow):
+  in dark mode `--ink` turns light, and active lang/head/model buttons,
+  btn-go, btn-add, status and error inherited it on light yellow/blue/red
+  backgrounds. The dark-theme block now pins dark ink (#141414) on every
+  accent surface; measured WCAG ratios ≥4.5 everywhere in both themes.
 - Switching the Logreg/MLP head shifted the model-switch row by 1–2px:
   the accuracy text ('80.3%' vs '81.5%') changed width with proportional
   digits, resizing the button. `.model-meta` now uses tabular numerals;
