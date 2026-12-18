@@ -17,6 +17,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
 SEED_PATH = BASE_DIR / "manual_seed.json"
+LIVING_PATH = BASE_DIR / "living_data.json"
 OUT_PATH = BASE_DIR / "train_data.json"
 
 RNG = random.Random(42)  # воспроизводимо
@@ -165,20 +166,23 @@ def main() -> None:
     n_per_class = total // len(TEMPLATES)
 
     seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    living = json.loads(LIVING_PATH.read_text(encoding="utf-8")) if LIVING_PATH.exists() else []
+    manual = seed + living
     synth = generate(n_per_class)
 
-    # Дедуп против seed
-    seed_keys = {s["text"].lower().strip() for s in seed}
-    synth = [s for s in synth if s["text"].lower().strip() not in seed_keys]
+    # Дедуп против ручных данных
+    manual_keys = {s["text"].lower().strip() for s in manual}
+    synth = [s for s in synth if s["text"].lower().strip() not in manual_keys]
 
-    all_samples = seed + synth
+    all_samples = manual + synth
     OUT_PATH.write_text(json.dumps(all_samples, ensure_ascii=False, indent=1), encoding="utf-8")
 
     dist = {}
     for s in all_samples:
         dist[s["label"]] = dist.get(s["label"], 0) + 1
     print(f"Итого в {OUT_PATH.name}: {len(all_samples)} примеров "
-          f"(seed {len(seed)} + синтетика {len(synth)})")
+          f"(ручные {len(manual)} = seed {len(seed)} + living {len(living)}, "
+          f"синтетика {len(synth)})")
     print(f"Распределение: {dist}")
 
 
