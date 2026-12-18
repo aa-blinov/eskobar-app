@@ -83,3 +83,12 @@ def test_press_state_shadows_use_edge_not_ink():
         rule = HTML.split(state)[1].split("}")[0]
         assert "var(--edge)" in rule, state
         assert "var(--ink)" not in rule, state
+
+
+def test_dark_theme_focus_ring_uses_brand_yellow():
+    """Regression: :focus-visible used var(--ink) for the outline; in dark
+    theme --ink is near-white, so keyboard focus (and Safari mouse clicks)
+    drew a stray white frame around controls. Dark theme now overrides the
+    ring to the brand yellow; light theme keeps the dark ink ring."""
+    assert ":focus-visible { outline: 3px solid var(--ink)" in HTML
+    assert 'html[data-theme="dark"] :focus-visible { outline-color: var(--yellow); }' in HTML

@@ -25,7 +25,7 @@ All notable changes to eskobar-app. Versions are ordered newest first.
   single-column phone layout with full-width controls, 44px touch targets
   and 16px inputs on coarse pointers (no iOS zoom-on-focus). Verified with
   playwright at 390×844 / 768×1024 / 1280×800 in both color schemes.
-- Test suite: 39 pytest tests covering the NB model, all classification
+- Test suite: 40 pytest tests covering the NB model, all classification
   heads (logreg and MLP, including int8 quantization, temperature-scaling
   and head-artifact-sync regressions), dataset quality (label noise,
   leakage), and the HTTP server routing.
@@ -73,6 +73,11 @@ All notable changes to eskobar-app. Versions are ordered newest first.
 
 ### Fixed
 
+- The keyboard focus ring in dark theme was near-white (`var(--ink)`),
+  reading as a stray white frame around focused controls (also triggered
+  by mouse clicks in Safari). Dark theme now uses the brand yellow for
+  the focus ring — same "engaged" semantics as .active states; light
+  theme keeps the dark ink ring. Verified on blue and yellow buttons.
 - Pressing buttons in dark theme looked broken: hover/active/disabled
   shadows used `var(--ink)`, which is light in dark mode, while rest
   shadows are black — hovering flipped the shadow from black to

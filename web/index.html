@@ -33,6 +33,11 @@
   }
   ::selection { background: var(--yellow); color: var(--ink); }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  /* In dark theme --ink is near-white, which read as a stray white frame
+     around focused controls. Use the brand accent instead: yellow reads as
+     "engaged" (same semantics as .active states) and contrasts with both
+     the dark background and the blue/yellow buttons. */
+  html[data-theme="dark"] :focus-visible { outline-color: var(--yellow); }
   main { width: 100%; max-width: 720px; }
   header { margin: 16px 0 24px; position: relative; }
   h1 {
