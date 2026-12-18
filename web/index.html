@@ -183,6 +183,11 @@
   html[data-theme="dark"] #verdict.meh h2 { color: #141414; }
   html[data-theme="dark"] #verdict p { color: #141414; }
   html[data-theme="dark"] .label-0, html[data-theme="dark"] .label-1, html[data-theme="dark"] .label-2 { color: #141414; }
+  /* The "third option" plate is ink-bg + yellow text in light theme; --ink
+     flips light in dark mode, which made it a white plate with yellow text
+     (~1.3:1). Pin the light-theme appearance explicitly. */
+  html[data-theme="dark"] #verdict .third { background: #141414; color: var(--yellow); }
+  html[data-theme="dark"] #verdict .third span { color: var(--pink); }
   /* Accent surfaces (yellow/blue/red) are light in BOTH themes, so in dark
      theme they must keep dark ink text — otherwise light --ink inherits
      and gives white-on-yellow (~1.25:1). Measured with WCAG formula. */

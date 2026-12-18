@@ -25,7 +25,7 @@ All notable changes to eskobar-app. Versions are ordered newest first.
   single-column phone layout with full-width controls, 44px touch targets
   and 16px inputs on coarse pointers (no iOS zoom-on-focus). Verified with
   playwright at 390×844 / 768×1024 / 1280×800 in both color schemes.
-- Test suite: 40 pytest tests covering the NB model, all classification
+- Test suite: 41 pytest tests covering the NB model, all classification
   heads (logreg and MLP, including int8 quantization, temperature-scaling
   and head-artifact-sync regressions), dataset quality (label noise,
   leakage), and the HTTP server routing.
@@ -73,6 +73,12 @@ All notable changes to eskobar-app. Versions are ordered newest first.
 
 ### Fixed
 
+- The "third option" plate in the Escobar verdict used `background:
+  var(--ink)`; in dark theme --ink flips light, producing a white plate
+  with yellow text (~1.3:1 WCAG). The dark block now pins the light-theme
+  appearance (dark plate, yellow text, pink span). A full-page WCAG audit
+  walking every text node (verdict, results, history, status, error) now
+  reports 0 contrast problems in both themes.
 - The keyboard focus ring in dark theme was near-white (`var(--ink)`),
   reading as a stray white frame around focused controls (also triggered
   by mouse clicks in Safari). Dark theme now uses the brand yellow for

@@ -92,3 +92,13 @@ def test_dark_theme_focus_ring_uses_brand_yellow():
     ring to the brand yellow; light theme keeps the dark ink ring."""
     assert ":focus-visible { outline: 3px solid var(--ink)" in HTML
     assert 'html[data-theme="dark"] :focus-visible { outline-color: var(--yellow); }' in HTML
+
+
+def test_dark_theme_third_plate_keeps_dark_background():
+    """Regression: #verdict .third used background: var(--ink); in dark
+    theme --ink flips light, turning the plate into a white box with yellow
+    text (~1.3:1 WCAG). The dark block must pin the light-theme appearance:
+    dark plate, yellow text, pink span."""
+    dark_block = HTML.split('html[data-theme="dark"] {')[1]
+    assert 'html[data-theme="dark"] #verdict .third { background: #141414; color: var(--yellow); }' in dark_block
+    assert 'html[data-theme="dark"] #verdict .third span { color: var(--pink); }' in dark_block
