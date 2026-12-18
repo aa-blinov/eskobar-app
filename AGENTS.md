@@ -47,6 +47,17 @@ No build step. No unit test framework yet — evaluation scripts are the tests.
   CLI `--teach` while the server runs is safe because of this.
 - **Browser model quality is lower** (69.8% vs 79.0% server). Do not claim
   parity in docs.
+- **transformers.js v4 ignores `quantized: true`** — use `dtype: 'q8'`
+  (maps to `model_quantized.onnx`). With the old flag it silently downloads
+  the fp32 model (1.1 GB for mpnet instead of 278 MB).
+- **int8 vs fp32 embeddings shift probabilities by ~1–2 pp**: the head is
+  trained on Python fp32 embeddings, the browser runs int8 ONNX. Classes are
+  stable on probes; exact percentages differ slightly. Verified in Node
+  (`/tmp/webtest/test*.mjs`).
+- **bge-m3 uses CLS pooling**, mpnet uses mean — see `MODELS` in `web/index.html`.
+- **Model download progress is aggregated across .onnx files** in
+  `progress_callback`; per-file progress made the bar jump between config,
+  tokenizer and model.
 - **Git Bash paths vs Windows Python**: `/tmp` and `/c/...` fail in
   `python -c` and Node; use absolute Windows paths inside code.
 - The server is **not production-hardened** (no auth, no rate limit). Do not

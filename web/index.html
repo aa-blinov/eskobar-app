@@ -333,17 +333,26 @@ function getExtractor() {
   const cache = getModelCache();
   if (!cache.extractorPromise) {
     const cfg = MODELS[modelKey];
+    const fileProgress = {}; // onnx file -> { loaded, total }
+    cache.fileProgress = fileProgress;
     progressEl.style.display = 'block';
+    progressFill.style.width = '0%';
     progressText.textContent = T.modelProgress + ': 0%';
     cache.extractorPromise = pipeline('feature-extraction', cfg.id, {
-      quantized: true,
+      dtype: 'q8', // int8-quantized ONNX (model_quantized.onnx); 'quantized' игнорируется в v4
       progress_callback: (p) => {
-        if (p.status === 'progress' && p.total) {
-          const pct = Math.round(p.loaded / p.total * 100);
+        // Агрегируем прогресс по ONNX-файлам (они ~99% веса), чтобы бар
+        // не прыгал между config, tokenizer и моделью.
+        if (p.status === 'progress' && p.total && p.file && p.file.includes('.onnx')) {
+          fileProgress[p.file] = { loaded: p.loaded, total: p.total };
+          const files = Object.values(fileProgress);
+          const loaded = files.reduce((a, f) => a + f.loaded, 0);
+          const total = files.reduce((a, f) => a + f.total, 0);
+          const pct = Math.min(100, Math.round(loaded / total * 100));
           progressFill.style.width = pct + '%';
           progressText.textContent = T.modelProgress + ': ' + pct + '%';
-        } else if (p.status === 'done') {
-          progressFill.style.width = '100%';
+        } else if (p.status === 'done' && p.file && p.file.includes('.onnx')) {
+          fileProgress[p.file] = { loaded: p.total || 1, total: p.total || 1 };
         }
       },
     }).then(extractor => {
