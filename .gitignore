@@ -3,3 +3,4 @@ __pycache__/
 .impeccable/
 .DS_Store
 embeddings_cache.npz
+embeddings_*.npz
