@@ -13,6 +13,7 @@ import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 
 from eskobar import VERDICTS_ESCOBAR
 from model import CLASSES, MODEL_PATH, NaiveBayesClassifier, load_or_train
@@ -102,15 +103,16 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_GET(self) -> None:
-        if self.path in ("/", "/index.html"):
+        path = urlparse(self.path).path  # query string (?demo=1) не ломает роутинг
+        if path in ("/", "/index.html"):
             self._send(200, INDEX_HTML.read_bytes(), "text/html; charset=utf-8")
             return
-        if self.path == "/api/model":
+        if path == "/api/model":
             _, name = get_model()
             self._send(200, json.dumps({"model": name}).encode(),
                        "application/json; charset=utf-8")
             return
-        rel = self.path.lstrip("/")
+        rel = path.lstrip("/")
         target = (BASE_DIR / rel).resolve()
         if rel.startswith("assets/") and target.is_file() and str(target).startswith(str(BASE_DIR.resolve())):
             mime = self.MIME.get(target.suffix, "application/octet-stream")
@@ -119,8 +121,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b"not found", "text/plain; charset=utf-8")
 
     def do_POST(self) -> None:
+        path = urlparse(self.path).path
         try:
-            if self.path == "/api/classify":
+            if path == "/api/classify":
                 payload = self._read_json()
                 options = [str(o).strip() for o in payload.get("options", []) if str(o).strip()]
                 if len(options) < 2:
@@ -130,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = classify_options(options)
                 self._send(200, json.dumps(result, ensure_ascii=False).encode(),
                            "application/json; charset=utf-8")
-            elif self.path == "/api/feedback":
+            elif path == "/api/feedback":
                 payload = self._read_json()
                 option = str(payload.get("option", "")).strip()
                 label = str(payload.get("label", "")).strip()

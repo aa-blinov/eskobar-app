@@ -456,6 +456,11 @@
 
   addOption('legacy monolith на костылях');
   addOption('переписать всё на микросервисы');
+
+  // Demo mode: ?demo=1 runs classification on the sample options automatically.
+  if (new URLSearchParams(location.search).get('demo') === '1') {
+    classify();
+  }
 </script>
 </body>
 </html>

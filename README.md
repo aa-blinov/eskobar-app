@@ -5,14 +5,18 @@ the correct answer is a third one: **Escobar**. Built as a joke on top of a
 real NLP pipeline: multilingual embeddings plus a softmax head, with an
 honest evaluation harness.
 
-Live demo (runs fully in your browser, no server): **https://aa-blinov.github.io/eskobar-app/**
+**Live demo (runs fully in your browser, no server): https://aa-blinov.github.io/eskobar-app/**
+
+![Browser build classifying two bad options](docs/screenshots/browser-demo.png)
 
 ## Quick start
 
 ### Install
 
 The browser demo needs nothing — open the Pages URL and the model loads
-into your browser (~100 MB the first time, cached afterwards).
+into your browser (~280 MB lite / ~570 MB full, the first time only, cached
+afterwards). Add `?demo=1` to any demo URL to auto-run the sample
+classification.
 
 For the local server and CLI, Python 3.11+ is required:
 
@@ -41,23 +45,35 @@ You pass two or more options. The classifier scores each on three classes
 
 Three inference backends, selectable at runtime:
 
-| Backend | Where | Honest test accuracy |
-| --- | --- | --- |
-| BGE-m3 + logreg | local server (GPU/CPU) | 79.0% |
-| Multilingual mpnet + logreg | **in the browser** (ONNX int8, transformers.js) | 69.8% |
-| Naive Bayes (word/char n-grams) | anywhere, zero dependencies | 61.7% |
+| Backend | Where | Download | Honest test accuracy |
+| --- | --- | --- | --- |
+| BGE-m3 + logreg | local server (CPU/GPU) | 1.4 GB | 79.0% |
+| BGE-m3 + logreg | **in the browser** (ONNX int8) | ~570 MB | 79.0% |
+| Multilingual mpnet + logreg | **in the browser** (ONNX int8) | ~280 MB | 69.8% |
+| Naive Bayes (word/char n-grams) | anywhere, zero dependencies | — | 61.7% |
 
 The browser build runs fully client-side: embeddings are computed on the
-device, the text never leaves it. The classification head is a 12 KB softmax
-regression, verified to match the Python reference to 0.1%.
+device, the text never leaves it. The classification head is a small softmax
+regression; JS inference was verified to match the Python reference
+(fp32: to 0.1%, int8 ONNX: within ~1–2 percentage points).
+
+| Browser build, initial state | Server build with results |
+| --- | --- |
+| ![Browser initial](docs/screenshots/browser-initial.png) | ![Server UI](docs/screenshots/server-ui.png) |
+
+The interface is localized: Russian and English, auto-detected from the
+browser language, with a manual switch.
+
+![Browser build, English](docs/screenshots/browser-demo-en.png)
 
 ## Development
 
 ```bash
 python eval.py            # honest eval of Naive Bayes (train/val/test split)
 python eval_bge.py        # BGE-m3 vs NB on the same split
-python eval_browser.py    # browser model (MiniLM/mpnet) on the same split
+python eval_browser.py    # browser model on the same split (ESCOBAR_BROWSER_MODEL)
 python train_bge_head.py  # retrain the server BGE head after new labels
+python eval_browser.py --final  # retrain the browser head, writes web/head*.json
 python generate_data.py 0 # rebuild train_data.json from hand-labeled data
 ```
 
@@ -70,6 +86,16 @@ Evaluation methodology: stratified train/validation/test split of the
 hand-labeled data only; hyperparameters are tuned on validation; the test
 set is opened once. Synthetic data is excluded from test — an early
 synthetic holdout showed a fictitious 96.8% and was discarded.
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md). Short version: one labeled
+dataset, three embedding backends, one softmax head per backend, one verdict
+logic. The server hot-reloads models by file mtime; the public surface is
+the static Pages build in `web/` (deployed from the `gh-pages` branch).
+
+Agent context and traps: [AGENTS.md](AGENTS.md). Product truth:
+[PRODUCT.md](PRODUCT.md). Visual system: [DESIGN.md](DESIGN.md).
 
 ## License
 
