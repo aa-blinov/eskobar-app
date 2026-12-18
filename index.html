@@ -119,6 +119,12 @@
   }
   .btn-go:hover { box-shadow: 3px 3px 0 var(--ink); }
   .btn-go:active { box-shadow: 0 0 0 var(--ink); }
+  .btn:disabled {
+    cursor: wait;
+    opacity: .65;
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--ink);
+  }
 
   #error {
     display: none;
@@ -342,18 +348,36 @@
       errorEl.textContent = 'Нужно минимум 2 непустых варианта';
       return;
     }
-    const resp = await fetch('/api/classify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ options })
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
+    const goBtn = document.getElementById('goBtn');
+    goBtn.disabled = true;
+    goBtn.textContent = 'КЛАССИФИЦИРУЮ…';
+    errorEl.style.display = 'block';
+    errorEl.style.background = 'var(--blue)';
+    errorEl.textContent = 'Считаю эмбеддинги… первый запрос после старта сервера может занять ~10 секунд (прогрев модели)';
+    try {
+      const resp = await fetch('/api/classify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ options })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errorEl.style.display = 'block';
+        errorEl.style.background = 'var(--red)';
+        errorEl.textContent = data.error || 'Ошибка';
+        return;
+      }
+      errorEl.style.display = 'none';
+      errorEl.style.background = 'var(--red)';
+      render(data);
+    } catch (e) {
       errorEl.style.display = 'block';
-      errorEl.textContent = data.error || 'Ошибка';
-      return;
+      errorEl.style.background = 'var(--red)';
+      errorEl.textContent = 'Сервер недоступен: ' + e.message;
+    } finally {
+      goBtn.disabled = false;
+      goBtn.textContent = 'Классифицировать';
     }
-    render(data);
   }
 
   async function sendFeedback(option, label, noteEl) {
