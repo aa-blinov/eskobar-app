@@ -11,7 +11,15 @@ import server
 
 @pytest.fixture(scope="module")
 def base_url():
-    # Force the pure-Python fallback even on machines with torch installed.
+    # Force the pure-Python fallback even on machines with torch installed
+    # (ESCOBAR_FORCE_NB is honored by server.get_model). Without this the
+    # test result would depend on the environment: with torch the server
+    # picks BGE, without torch it used to pick BGE too and then 500 on the
+    # first predict (lazy torch import in bge_model.get_encoder).
+    import os
+    prev = os.environ.get("ESCOBAR_FORCE_NB")
+    os.environ["ESCOBAR_FORCE_NB"] = "1"
+    server._model = None  # сброс кэша, если get_model вызывался раньше
     server.get_model()
     httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
     port = httpd.server_address[1]
@@ -19,6 +27,10 @@ def base_url():
     thread.start()
     yield f"http://127.0.0.1:{port}"
     httpd.shutdown()
+    if prev is None:
+        os.environ.pop("ESCOBAR_FORCE_NB", None)
+    else:
+        os.environ["ESCOBAR_FORCE_NB"] = prev
 
 
 def _get(url):
@@ -75,3 +87,27 @@ def test_unknown_routes_404(base_url):
     with pytest.raises(urllib.error.HTTPError) as exc:
         _get(base_url + "/nonexistent")
     assert exc.value.code == 404
+
+
+def test_get_model_falls_back_to_nb_without_encoder_deps(monkeypatch):
+    """Regression (CI runs without torch): get_model must not pick the BGE
+    path when sentence_transformers is missing. bge_model imports torch
+    lazily inside get_encoder(), so the old code selected BGE (head loads
+    fine on numpy) and then crashed with a 500 on the first predict."""
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "sentence_transformers" or name.startswith("sentence_transformers."):
+            raise ImportError("blocked for test")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    monkeypatch.delenv("ESCOBAR_FORCE_NB", raising=False)
+    monkeypatch.setattr(server, "_model", None)
+    monkeypatch.setattr(server, "_model_name", "")
+    model, name = server.get_model()
+    assert name == "naive-bayes"
+    proba = model.predict_proba("легаси монолит на костылях")
+    assert abs(sum(proba.values()) - 1.0) < 1e-5

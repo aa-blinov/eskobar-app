@@ -63,6 +63,13 @@ All notable changes to eskobar-app. Versions are ordered newest first.
 
 ### Fixed
 
+- CI was red: `server.get_model()` picked the BGE path in environments
+  without torch (bge_model imports torch lazily inside `get_encoder()`, so
+  the head loaded fine on numpy) and then crashed with a 500 on the first
+  predict. The server now probes `sentence_transformers` before committing
+  to BGE, supports `ESCOBAR_FORCE_NB=1`, and the server tests force the NB
+  fallback deterministically; a regression test simulates the missing
+  dependency.
 - Clicking the theme button crashed `applyLang` ("Cannot read properties
   of undefined (reading 'title')") because the button carried the
   `lang-btn` class without a `data-lang` attribute; language selectors now

@@ -41,4 +41,4 @@ jobs:
 
       - name: Build
         # No build step: compile-check all Python sources instead.
-        run: python3 -m py_compile eskobar.py model.py server.py browser_model.py bge_model.py evaluate_dataset.py generate_data.py add_living.py train_bge_head.py eval.py eval_bge.py eval_browser.py
+        run: python3 -m py_compile eskobar.py model.py server.py browser_model.py bge_model.py evaluate_dataset.py generate_data.py add_living.py train_bge_head.py eval.py eval_bge.py eval_browser.py calibrate_heads.py train_mlp_heads.py train_all.py finetune_encoder.py evaluate_sarcasm.py scripts/register_model.py

@@ -48,6 +48,12 @@ No build step. No unit test framework yet — evaluation scripts are the tests.
   `LogregHead.load()` served the stale head. Fixed: load() prefers the json,
   train_all.py rebuilds the npz from it AFTER calibrate_heads.py, and
   tests/test_heads.py::test_browser_head_artifacts_stay_in_sync guards it.
+- **`bge_model` imports torch lazily** (inside `get_encoder()`), so
+  `from bge_model import BgeClassifier` succeeds even without torch.
+  `server.get_model()` must probe `sentence_transformers` before picking
+  the BGE path — otherwise the server 500s on the first predict in
+  torch-less environments (this is what turned CI red). `ESCOBAR_FORCE_NB=1`
+  forces the NB fallback (used by tests).
 - **Server hot-reload watches mtime** of `model.json` / `bge_head.npz`;
   CLI `--teach` while the server runs is safe because of this.
 - **Browser model quality is lower** (69.8% vs 79.0% server). Do not claim

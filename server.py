@@ -10,6 +10,7 @@ API:
 """
 
 import json
+import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,12 +31,19 @@ _model_mtime: float = 0.0
 def get_model():
     """Возвращает (model, name). Предпочтение — BGE-голова (deepvk/USER-bge-m3),
     если установлены зависимости и есть bge_head.npz; иначе Naive Bayes.
-    Перезагружает с диска при изменении файла модели (hot-reload)."""
+    Перезагружает с диска при изменении файла модели (hot-reload).
+
+    ESCOBAR_FORCE_NB=1 принудительно включает Naive Bayes (тесты, отладка).
+    Зависимости энкодера проверяются ДО выбора BGE: bge_model импортирует
+    torch лениво (в get_encoder), поэтому без пробы сервер выбрал бы BGE
+    и упал бы с 500 на первом predict в окружении без torch (CI)."""
     global _model, _model_name, _model_mtime
 
     bge_head = BASE_DIR / "bge_head.npz"
-    if bge_head.exists():
+    force_nb = os.environ.get("ESCOBAR_FORCE_NB") == "1"
+    if bge_head.exists() and not force_nb:
         try:
+            import sentence_transformers  # noqa: F401  проба зависимостей энкодера
             from bge_model import BgeClassifier
             mtime = bge_head.stat().st_mtime
             if _model is None or _model_name != "bge-logreg" or mtime != _model_mtime:
