@@ -178,9 +178,9 @@ import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transfo
 env.allowLocalModels = false;
 
 const MODELS = {
-  tiny: { id: 'Xenova/multilingual-e5-small', head: 'head_tiny.json', pooling: 'mean', prefix: 'query: ', size: '~118 MB', acc: '66.0%' },
-  lite: { id: 'Xenova/paraphrase-multilingual-mpnet-base-v2', head: 'head.json', pooling: 'mean', size: '~280 MB', acc: '69.8%' },
-  full: { id: 'Xenova/bge-m3', head: 'head_bge_m3.json', pooling: 'cls', size: '~570 MB', acc: '79.0%' },
+  tiny: { id: 'Xenova/multilingual-e5-small', head: 'head_tiny.json', pooling: 'mean', prefix: 'query: ', size: '~118 MB', acc: '68.8%' },
+  lite: { id: 'Xenova/paraphrase-multilingual-mpnet-base-v2', head: 'head.json', pooling: 'mean', size: '~280 MB', acc: '72.3%' },
+  full: { id: 'Xenova/bge-m3', head: 'head_bge_m3.json', pooling: 'cls', size: '~570 MB', acc: '80.3%' },
 };
 const CLASS_KEYS = ['norm', 'meh', 'crap']; // индексы совпадают с browser_head.json
 
