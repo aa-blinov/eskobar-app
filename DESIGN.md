@@ -86,3 +86,25 @@ rectangles. Icons are authored SVG strokes (plus, cross), never emoji.
 Do keep every border 3px ink and every shadow hard-edged. Do animate bars
 with an exponential ease-out. Don't introduce gradients, rounded corners,
 soft shadows, or emoji icons. Don't add a second elevation style.
+
+## Theme modes (added 2026-12)
+
+Three modes cycled by the theme button: **auto** (follow the OS via
+`prefers-color-scheme`, default), **light**, **dark**. The mode persists in
+localStorage (`eskobar-theme`); the effective theme lands on
+`<html data-theme>` and the mode on `data-theme-mode`. An inline script in
+`<head>` applies the theme before first paint (no flash). In auto mode a
+`matchMedia` listener re-applies on OS theme changes. Button icons:
+auto `◐`, light `☀`, dark `☾`; tooltips are localized.
+
+## Responsive breakpoints (added 2026-12)
+
+- Desktop (>1024px): compact spacing — body padding 28px, panel padding 18px.
+- Tablet (641–1024px): body padding 32px 20px, panel padding 20px.
+- Phone (≤640px): single column, full-width controls, static lang switch,
+  smaller title, panel padding 14px, wrapping action row.
+- Touch (`pointer: coarse`): 44px minimum tap targets (48px model buttons),
+  16px input font (no iOS zoom-on-focus).
+
+Verified with playwright at 390×844, 768×1024, 1280×800 in both color
+schemes: no horizontal overflow, theme cycling and OS-follow work.

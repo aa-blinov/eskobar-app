@@ -15,7 +15,17 @@ All notable changes to eskobar-app. Versions are ordered newest first.
 
 ### Added
 
-- Test suite: 29 pytest tests covering the NB model, all classification
+- System-following theme: three modes (auto / light / dark, default auto)
+  cycled by the theme button; auto follows `prefers-color-scheme` live via
+  a matchMedia listener, an inline head script applies the theme before
+  first paint (no flash), tooltips are localized.
+- Compact UI: tighter spacing across header, panels, option rows, verdict
+  and history (desktop body padding 48px → 28px, panel 24px → 18px).
+- Responsive layout: phone (≤640px) and tablet (641–1024px) breakpoints,
+  single-column phone layout with full-width controls, 44px touch targets
+  and 16px inputs on coarse pointers (no iOS zoom-on-focus). Verified with
+  playwright at 390×844 / 768×1024 / 1280×800 in both color schemes.
+- Test suite: 36 pytest tests covering the NB model, all classification
   heads (logreg and MLP, including int8 quantization, temperature-scaling
   and head-artifact-sync regressions), dataset quality (label noise,
   leakage), and the HTTP server routing.
@@ -47,7 +57,7 @@ All notable changes to eskobar-app. Versions are ordered newest first.
   `docs/dvc.md` and CONTRIBUTING.md.
 - `Dockerfile` + `.dockerignore`: the server runs in a container
   (`docker build` verified; image ~285 MB).
-- Web app: dark/light theme toggle (persisted in localStorage), shareable
+- Web app: theme toggle (auto/light/dark, persisted in localStorage), shareable
   `?options=` links, result export to JSON, classification history
   (last 10, persisted, click to re-run), RU/EN localization, Logreg/MLP
   head switch.
