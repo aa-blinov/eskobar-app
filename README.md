@@ -103,5 +103,6 @@ Agent context and traps: [AGENTS.md](AGENTS.md). Product truth:
 
 ## License
 
-Code: WTFPL. Fonts (Unbounded, Golos Text): SIL Open Font License.
-See [LICENSE](LICENSE). The Escobar meme belongs to the internet.
+Code: MIT © Alexander Blinov — see [LICENSE](LICENSE).
+Fonts (Unbounded, Golos Text): SIL Open Font License.
+The Escobar meme belongs to the internet.
