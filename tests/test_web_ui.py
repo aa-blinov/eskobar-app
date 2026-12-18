@@ -68,3 +68,18 @@ def test_dark_theme_accent_surfaces_keep_dark_text():
                      ".btn-add", ".btn-go", "#status", "#error"):
         assert f'html[data-theme="dark"] {selector}' in dark_block, selector
     assert "color: #141414" in dark_block
+
+
+def test_press_state_shadows_use_edge_not_ink():
+    """Regression: .btn hover/active/disabled shadows used var(--ink).
+    In dark theme --ink is LIGHT while rest shadows are black (--shadow-sm),
+    so hovering a button flipped its shadow from black to near-white
+    ('crooked frames on press'). Press states must use --edge, which is
+    #141414 in light and #000000 in dark — matching the rest shadow."""
+    assert "--edge: #141414" in HTML
+    dark_block = HTML.split('html[data-theme="dark"] {')[1]
+    assert "--edge: #000000" in dark_block
+    for state in (".btn:hover:not(:disabled)", ".btn:active:not(:disabled)", ".btn:disabled"):
+        rule = HTML.split(state)[1].split("}")[0]
+        assert "var(--edge)" in rule, state
+        assert "var(--ink)" not in rule, state
