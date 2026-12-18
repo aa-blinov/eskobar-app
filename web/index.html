@@ -147,6 +147,7 @@
     <p class="subtitle" id="subtitle"></p>
     <div class="model-switch">
       <span id="modelLabel"></span>
+      <button class="model-btn" data-model="tiny"><span class="model-name"></span><span class="model-meta"></span></button>
       <button class="model-btn" data-model="lite"><span class="model-name"></span><span class="model-meta"></span></button>
       <button class="model-btn" data-model="full"><span class="model-name"></span><span class="model-meta"></span></button>
     </div>
@@ -177,6 +178,7 @@ import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transfo
 env.allowLocalModels = false;
 
 const MODELS = {
+  tiny: { id: 'Xenova/multilingual-e5-small', head: 'head_tiny.json', pooling: 'mean', prefix: 'query: ', size: '~118 MB', acc: '66.0%' },
   lite: { id: 'Xenova/paraphrase-multilingual-mpnet-base-v2', head: 'head.json', pooling: 'mean', size: '~280 MB', acc: '69.8%' },
   full: { id: 'Xenova/bge-m3', head: 'head_bge_m3.json', pooling: 'cls', size: '~570 MB', acc: '79.0%' },
 };
@@ -193,6 +195,7 @@ const I18N = {
     statusClassifying: 'Считаю эмбеддинги прямо в вашем браузере…',
     modelProgress: 'Загрузка модели',
     modelLabel: 'Модель:',
+    modelTiny: 'Крошечная',
     modelLite: 'Лёгкая',
     modelFull: 'Полная',
     errFew: 'Нужно минимум 2 непустых варианта',
@@ -226,6 +229,7 @@ const I18N = {
     statusClassifying: 'Computing embeddings right in your browser…',
     modelProgress: 'Loading model',
     modelLabel: 'Model:',
+    modelTiny: 'Tiny',
     modelLite: 'Lite',
     modelFull: 'Full',
     errFew: 'Need at least 2 non-empty options',
@@ -283,7 +287,7 @@ function applyLang() {
     b.classList.toggle('active', b.dataset.model === modelKey);
     b.title = m.size + ' · ' + T.modelProgress + ' ' + m.acc;
     b.querySelector('.model-name').textContent =
-      b.dataset.model === 'lite' ? T.modelLite : T.modelFull;
+      { tiny: T.modelTiny, lite: T.modelLite, full: T.modelFull }[b.dataset.model];
     b.querySelector('.model-meta').textContent = m.size + ' · ' + m.acc;
   });
   optionsEl.querySelectorAll('input').forEach((inp, i) => {
@@ -384,7 +388,8 @@ function softmax(logits) {
 
 async function embedTexts(texts) {
   const extractor = await getExtractor();
-  const out = await extractor(texts, { pooling: MODELS[modelKey].pooling, normalize: true });
+  const prefix = MODELS[modelKey].prefix || '';
+  const out = await extractor(texts.map(t => prefix + t), { pooling: MODELS[modelKey].pooling, normalize: true });
   return out.tolist();
 }
 

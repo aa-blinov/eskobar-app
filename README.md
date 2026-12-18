@@ -14,9 +14,9 @@ honest evaluation harness.
 ### Install
 
 The browser demo needs nothing — open the Pages URL and the model loads
-into your browser (~280 MB lite / ~570 MB full, the first time only, cached
-afterwards). Add `?demo=1` to any demo URL to auto-run the sample
-classification.
+into your browser (~118 MB tiny / ~280 MB lite / ~570 MB full, the first
+time only, cached afterwards). Add `?demo=1` to any demo URL to auto-run
+the sample classification.
 
 For the local server and CLI, Python 3.11+ is required:
 
@@ -50,6 +50,7 @@ Three inference backends, selectable at runtime:
 | BGE-m3 + logreg | local server (CPU/GPU) | 1.4 GB | 79.0% |
 | BGE-m3 + logreg | **in the browser** (ONNX int8) | ~570 MB | 79.0% |
 | Multilingual mpnet + logreg | **in the browser** (ONNX int8) | ~280 MB | 69.8% |
+| Multilingual e5-small + logreg | **in the browser** (ONNX int8) | ~118 MB | 66.0% |
 | Naive Bayes (word/char n-grams) | anywhere, zero dependencies | — | 61.7% |
 
 The browser build runs fully client-side: embeddings are computed on the

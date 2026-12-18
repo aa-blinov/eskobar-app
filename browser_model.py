@@ -19,6 +19,8 @@ MODEL_NAME = os.environ.get(
     "ESCOBAR_BROWSER_MODEL",
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
 )
+# E5-модели требуют префикса ('query: ' / 'passage: '); для остальных пусто.
+PREFIX = os.environ.get("ESCOBAR_PREFIX", "")
 _CACHE_TAG = MODEL_NAME.replace("/", "_").replace("-", "_")
 CLASSES = ["норм", "так себе", "хуйня"]
 BASE_DIR = Path(__file__).parent
@@ -53,6 +55,7 @@ def get_encoder():
 
 
 def embed(texts: list[str]) -> np.ndarray:
+    texts = [PREFIX + t for t in texts]
     _load_cache()
     result = [None] * len(texts)
     missing = []
