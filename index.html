@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Escobar Theorem — ML classifier</title>
+<script>
+// Apply the theme before first paint (avoids a light/dark flash).
+// Mode: 'auto' (follow the OS), 'light', 'dark'. Default: auto.
+(function () {
+  var mode = localStorage.getItem('eskobar-theme') || 'auto';
+  var dark = mode === 'dark' ||
+    (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.themeMode = mode;
+})();
+</script>
 <style>
   :root {
     --bg: #fff6e5; --panel: #ffffff; --ink: #141414;
@@ -17,20 +28,20 @@
     background: var(--bg); color: var(--ink);
     font-family: 'Segoe UI', system-ui, sans-serif;
     min-height: 100vh; display: flex; justify-content: center;
-    padding: 48px 16px;
+    padding: 28px 16px;
   }
   ::selection { background: var(--yellow); color: var(--ink); }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   main { width: 100%; max-width: 720px; }
-  header { margin: 24px 0 36px; position: relative; }
+  header { margin: 16px 0 24px; position: relative; }
   h1 {
     font-weight: 800; font-size: clamp(1.8rem, 6vw, 3rem);
     line-height: 1.15; text-transform: uppercase; letter-spacing: -0.02em;
   }
   h1 .hl { background: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); white-space: nowrap; }
   .subtitle {
-    display: inline-block; margin-top: 18px; background: var(--panel);
-    border: var(--border); box-shadow: var(--shadow-sm); padding: 10px 16px; font-weight: 600;
+    display: inline-block; margin-top: 12px; background: var(--panel);
+    border: var(--border); box-shadow: var(--shadow-sm); padding: 8px 14px; font-weight: 600;
   }
   .lang-switch { position: absolute; top: 0; right: 0; display: flex; gap: 6px; }
   .lang-btn {
@@ -39,7 +50,7 @@
     cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
   }
   .lang-btn.active { background: var(--yellow); }
-  .model-switch { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-size: .85rem; font-weight: 700; flex-wrap: wrap; }
+  .model-switch { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: .85rem; font-weight: 700; flex-wrap: wrap; }
   .model-btn {
     display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
     border: 2px solid var(--ink); background: var(--panel); color: var(--ink);
@@ -57,9 +68,9 @@
   .head-btn.active { background: var(--yellow); }
   .panel {
     background: var(--panel); border: var(--border); box-shadow: var(--shadow);
-    padding: 24px; margin-bottom: 28px;
+    padding: 18px; margin-bottom: 20px;
   }
-  .option-row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .option-row { display: flex; gap: 10px; margin-bottom: 10px; }
   .option-row input {
     flex: 1; min-width: 0; background: var(--bg); border: var(--border);
     border-radius: 0; color: var(--ink); padding: 12px 14px;
@@ -79,25 +90,25 @@
   .btn-remove:hover:not(:disabled) { background: var(--red); }
   .btn-add { width: 100%; background: var(--blue); margin-top: 4px; }
   .btn-go {
-    width: 100%; margin-top: 18px; padding: 18px; font-size: 1.05rem;
+    width: 100%; margin-top: 14px; padding: 14px; font-size: 1.05rem;
     text-transform: uppercase; letter-spacing: .02em; background: var(--yellow); box-shadow: var(--shadow);
   }
   #status {
-    display: none; margin-top: 16px; background: var(--blue);
+    display: none; margin-top: 12px; background: var(--blue);
     border: var(--border); box-shadow: var(--shadow-sm); padding: 12px 16px; font-weight: 600;
   }
   #error {
-    display: none; margin-top: 16px; background: var(--red);
+    display: none; margin-top: 12px; background: var(--red);
     border: var(--border); box-shadow: var(--shadow-sm); padding: 12px 16px; font-weight: 600;
   }
   #model-progress {
-    display: none; margin-top: 16px; background: var(--panel);
+    display: none; margin-top: 12px; background: var(--panel);
     border: var(--border); box-shadow: var(--shadow-sm); padding: 12px 16px;
   }
   #model-progress .track { height: 14px; background: var(--bg); border: 2px solid var(--ink); margin-top: 8px; }
   #model-progress .fill { height: 100%; width: 0; background: var(--blue); transition: width .2s; }
   #results { display: none; }
-  .result-row { margin-bottom: 20px; }
+  .result-row { margin-bottom: 14px; }
   .result-row:last-child { margin-bottom: 0; }
   .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
   .result-option { font-weight: 800; word-break: break-word; }
@@ -116,7 +127,7 @@
   }
   #verdict {
     display: none; border: var(--border); box-shadow: var(--shadow);
-    padding: 28px 24px; margin-bottom: 28px; animation: pop .25s cubic-bezier(.22,1,.36,1);
+    padding: 20px 18px; margin-bottom: 20px; animation: pop .25s cubic-bezier(.22,1,.36,1);
   }
   @keyframes pop { from { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); } }
   #verdict.escobar { background: var(--pink); }
@@ -125,21 +136,21 @@
   #verdict h2 { font-size: 1.3rem; line-height: 1.3; text-transform: uppercase; margin-bottom: 14px; }
   #verdict p { font-weight: 600; margin: 8px 0; max-width: 65ch; }
   #verdict .third {
-    display: inline-block; margin-top: 18px; background: var(--ink); color: var(--yellow);
-    font-weight: 800; font-size: 1.1rem; text-transform: uppercase; padding: 12px 20px; box-shadow: var(--shadow-sm);
+    display: inline-block; margin-top: 12px; background: var(--ink); color: var(--yellow);
+    font-weight: 800; font-size: 1.1rem; text-transform: uppercase; padding: 10px 16px; box-shadow: var(--shadow-sm);
   }
   #verdict .third span { color: var(--pink); }
-  footer { text-align: center; color: var(--dim); font-weight: 600; font-size: .9rem; margin-top: 8px; }
+  footer { text-align: center; color: var(--dim); font-weight: 600; font-size: .9rem; margin-top: 4px; }
   .privacy {
-    margin-top: 14px; font-size: .8rem; color: var(--dim); text-align: center; font-weight: 600;
+    margin-top: 10px; font-size: .8rem; color: var(--dim); text-align: center; font-weight: 600;
   }
-  .action-row { display: flex; gap: 12px; margin-top: 14px; }
+  .action-row { display: flex; gap: 10px; margin-top: 10px; }
   .action-row .btn { flex: 1; background: var(--panel); font-size: .9rem; }
-  .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .history-head h2 { font-size: 1.05rem; text-transform: uppercase; }
   .history-head .btn { padding: 6px 12px; font-size: .8rem; }
   .history-item {
-    border: 2px solid var(--ink); padding: 10px 12px; margin-bottom: 10px;
+    border: 2px solid var(--ink); padding: 8px 10px; margin-bottom: 8px;
     font-size: .85rem; background: var(--bg); cursor: pointer;
   }
   .history-item:hover { box-shadow: var(--shadow-sm); }
@@ -165,12 +176,39 @@
   html[data-theme="dark"] #verdict.meh h2 { color: #141414; }
   html[data-theme="dark"] #verdict p { color: #141414; }
   html[data-theme="dark"] .label-0, html[data-theme="dark"] .label-1, html[data-theme="dark"] .label-2 { color: #141414; }
-  @media (max-width: 560px) {
-    body { padding: 24px 12px; }
-    .panel { padding: 18px; }
+  /* ---------- Responsive: tablet, phone, touch ---------- */
+  /* Tablet: denser than desktop, single column kept, roomier touch targets. */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    body { padding: 32px 20px; }
+    .panel { padding: 20px; }
+  }
+  /* Phone: single column, full-width controls, compact chrome. */
+  @media (max-width: 640px) {
+    body { padding: 18px 12px; }
+    header { margin: 12px 0 18px; }
+    .panel { padding: 14px; margin-bottom: 16px; }
+    .lang-switch { position: static; margin-bottom: 10px; justify-content: flex-end; }
+    h1 { font-size: clamp(1.5rem, 8vw, 2rem); }
+    .subtitle { margin-top: 10px; font-size: .9rem; }
+    .model-switch { gap: 6px; }
+    .model-btn { flex: 1 1 30%; padding: 8px 10px; }
+    .option-row input { padding: 10px 12px; }
+    .btn-go { padding: 14px; font-size: 1rem; }
+    .action-row { flex-wrap: wrap; }
+    .action-row .btn { flex: 1 1 40%; }
+    #verdict { padding: 16px 14px; margin-bottom: 16px; }
+    #verdict h2 { font-size: 1.15rem; }
     .result-head { flex-direction: column; gap: 6px; }
     .result-label { align-self: flex-start; }
-    .lang-switch { position: static; margin-top: 12px; }
+    .bar-track { height: 22px; }
+    .history-head h2 { font-size: .95rem; }
+  }
+  /* Touch: 44px minimum tap targets, 16px inputs (no iOS zoom-on-focus). */
+  @media (pointer: coarse) {
+    .btn, .lang-btn, .head-btn { min-height: 44px; }
+    .model-btn { min-height: 48px; }
+    .option-row input { font-size: 16px; min-height: 44px; }
+    .history-item { padding: 12px 10px; }
   }
 </style>
 </head>
@@ -276,6 +314,9 @@ const I18N = {
     historyEmpty: 'Пока пусто — классификации сохраняются локально.',
     historyClear: 'Очистить',
     themeToggle: 'Тема',
+    theme_auto: 'Тема: как в системе (нажмите, чтобы сменить)',
+    theme_light: 'Тема: светлая (нажмите, чтобы сменить)',
+    theme_dark: 'Тема: тёмная (нажмите, чтобы сменить)',
     verdictChoice: 'Наименьшая хуйня',
     choiceLine: 'Но помни: по теореме Эскобара всегда есть третий вариант.',
     verdictMeh: 'Нормальных вариантов нет',
@@ -317,6 +358,9 @@ const I18N = {
     historyEmpty: 'Empty — classifications are stored locally.',
     historyClear: 'Clear',
     themeToggle: 'Theme',
+    theme_auto: 'Theme: follow system (click to change)',
+    theme_light: 'Theme: light (click to change)',
+    theme_dark: 'Theme: dark (click to change)',
     verdictChoice: 'The least crap',
     choiceLine: 'But remember: the Escobar theorem always allows a third option.',
     verdictMeh: 'No decent options',
@@ -376,6 +420,7 @@ function applyLang() {
     b.title = T.remove; b.setAttribute('aria-label', T.remove);
   });
   localStorage.setItem('eskobar-lang', lang);
+  applyTheme(); // refresh the theme button tooltip in the new language
 }
 
 document.querySelectorAll('.lang-btn[data-lang]').forEach(b => {
@@ -626,15 +671,38 @@ document.getElementById('addBtn').addEventListener('click', () => addOption());
 goBtn.addEventListener('click', classify);
 
 // ---------- Theme ----------
-function applyTheme() {
-  const theme = localStorage.getItem('eskobar-theme') || 'light';
-  document.documentElement.dataset.theme = theme;
-  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀' : '◐';
+// Three modes, cycled by the button: auto (follow the OS) -> light -> dark.
+// The effective theme is applied to <html data-theme>; the mode itself is
+// kept in localStorage ('eskobar-theme') and mirrored to data-theme-mode.
+const THEME_MODES = ['auto', 'light', 'dark'];
+const THEME_ICONS = { auto: '◐', light: '☀', dark: '☾' };
+const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+function themeMode() {
+  const m = localStorage.getItem('eskobar-theme');
+  return THEME_MODES.includes(m) ? m : 'auto';
 }
+
+function applyTheme() {
+  const mode = themeMode();
+  const dark = mode === 'dark' || (mode === 'auto' && themeMedia.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.themeMode = mode;
+  const btn = document.getElementById('themeBtn');
+  btn.textContent = THEME_ICONS[mode];
+  btn.title = T['theme_' + mode];
+  btn.setAttribute('aria-label', T['theme_' + mode]);
+}
+
 document.getElementById('themeBtn').addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const next = THEME_MODES[(THEME_MODES.indexOf(themeMode()) + 1) % THEME_MODES.length];
   localStorage.setItem('eskobar-theme', next);
   applyTheme();
+});
+
+// Follow OS theme changes while in auto mode.
+themeMedia.addEventListener('change', () => {
+  if (themeMode() === 'auto') applyTheme();
 });
 
 // ---------- Share / export ----------
