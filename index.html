@@ -326,13 +326,8 @@
     rm.setAttribute('aria-label', 'Удалить вариант');
     rm.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 2l10 10M12 2L2 12"/></svg>';
     rm.addEventListener('click', () => {
-      if (optionsEl.children.length > 2) {
-        row.remove();
-        errorEl.style.display = 'none';
-      } else {
-        errorEl.style.display = 'block';
-        errorEl.textContent = 'Минимум 2 варианта — иначе теорема не сработает';
-      }
+      row.remove();
+      errorEl.style.display = 'none';
     });
     row.append(input, rm);
     optionsEl.appendChild(row);
