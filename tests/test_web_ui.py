@@ -102,3 +102,15 @@ def test_dark_theme_third_plate_keeps_dark_background():
     dark_block = HTML.split('html[data-theme="dark"] {')[1]
     assert 'html[data-theme="dark"] #verdict .third { background: #141414; color: var(--yellow); }' in dark_block
     assert 'html[data-theme="dark"] #verdict .third span { color: var(--pink); }' in dark_block
+
+
+def test_social_and_theme_meta_tags():
+    """The Pages build must carry sharing/metadata tags: description,
+    Open Graph (with an absolute og:image on the Pages origin), twitter
+    card, and per-scheme theme-color for mobile browser chrome."""
+    head = HTML.split("<style>")[0]
+    assert 'name="description"' in head
+    assert 'property="og:title"' in head
+    assert 'property="og:image" content="https://aa-blinov.github.io/eskobar-app/og-image.png"' in head
+    assert 'name="twitter:card" content="summary_large_image"' in head
+    assert head.count('name="theme-color"') == 2  # light + dark media variants

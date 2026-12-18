@@ -7,6 +7,10 @@ honest evaluation harness.
 
 **Live demo (runs fully in your browser, no server): https://aa-blinov.github.io/eskobar-app/**
 
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/aa-blinov/eskobar-app/actions/workflows/ci.yml/badge.svg)](https://github.com/aa-blinov/eskobar-app/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-GitHub_Pages-yellow)](https://aa-blinov.github.io/eskobar-app/)
+
 ![Browser build classifying two bad options](docs/screenshots/browser-demo.png)
 
 ## Quick start
@@ -72,6 +76,10 @@ transformers.js-format export).
 | Browser build, initial state | Server build with results |
 | --- | --- |
 | ![Browser initial](docs/screenshots/browser-initial.png) | ![Server UI](docs/screenshots/server-ui.png) |
+
+| Dark theme (follows the OS) | Phone layout (390 px) |
+| --- | --- |
+| ![Dark theme](docs/screenshots/browser-demo-dark.png) | ![Phone layout](docs/screenshots/browser-demo-phone.png) |
 
 The interface is localized: Russian and English, auto-detected from the
 browser language, with a manual switch.

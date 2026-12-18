@@ -15,6 +15,16 @@ All notable changes to eskobar-app. Versions are ordered newest first.
 
 ### Added
 
+- Refreshed all README screenshots against the current UI (compact layout,
+  model/head switches, fixed dark theme) and added dark-theme and
+  phone-layout captures; regeneration is reproducible via
+  `scripts/shots.mjs` (documented in `docs/screenshots/README.md`).
+- Social/metadata tags in the Pages build: meta description, Open Graph
+  (with a 1200x630 `og-image.png` deployed to the Pages root), twitter
+  card, and per-scheme `theme-color` for mobile browser chrome.
+- README badges (license, CI, live demo) per the house README template;
+  repository metadata completed: homepage link to the live demo and
+  topics (machine-learning, nlp, onnx, transformers-js, …).
 - System-following theme: three modes (auto / light / dark, default auto)
   cycled by the theme button; auto follows `prefers-color-scheme` live via
   a matchMedia listener, an inline head script applies the theme before
@@ -25,7 +35,7 @@ All notable changes to eskobar-app. Versions are ordered newest first.
   single-column phone layout with full-width controls, 44px touch targets
   and 16px inputs on coarse pointers (no iOS zoom-on-focus). Verified with
   playwright at 390×844 / 768×1024 / 1280×800 in both color schemes.
-- Test suite: 41 pytest tests covering the NB model, all classification
+- Test suite: 42 pytest tests covering the NB model, all classification
   heads (logreg and MLP, including int8 quantization, temperature-scaling
   and head-artifact-sync regressions), dataset quality (label noise,
   leakage), and the HTTP server routing.
