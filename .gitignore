@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
-.impeccable/
+.impeccable/*
+!.impeccable/config.json
+!.impeccable/design.json
 .DS_Store
 embeddings_cache.npz
 embeddings_*.npz

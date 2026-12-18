@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T00:00:00Z",
+  "title": "Design System: eskobar-app",
+  "extensions": {
+    "colorMeta": {
+      "primary": "#ffd500",
+      "ink": "#141414",
+      "neutral-bg": "#fff6e5",
+      "panel": "#ffffff",
+      "accent-pink": "#ff90e8",
+      "accent-blue": "#78d6ff",
+      "good": "#7cfc9b",
+      "bad": "#ff5c5c"
+    },
+    "typographyMeta": {
+      "body": "Golos Text",
+      "title": "Unbounded"
+    },
+    "shadows": ["6px 6px 0 #141414", "4px 4px 0 #141414"],
+    "motion": ["bar fill 0.7s cubic-bezier(.22,1,.36,1)", "verdict pop 0.25s", "button press translate"],
+    "breakpoints": ["560px"]
+  },
+  "components": ["option-row", "btn", "result-row", "proba-chip", "verdict", "model-switch", "lang-switch"],
+  "narrative": {
+    "northStar": "Neobrutalist meme UI on top of honest ML.",
+    "overview": "Flat acid colors on cream, 3px ink borders, hard offset shadows, zero radius, zero gradients.",
+    "keyCharacteristics": ["hard offset shadows", "zero border radius", "uppercase Unbounded display", "press-to-shadow button interaction"],
+    "rules": ["every border 3px solid #141414", "one elevation language only", "tabular numerals for percentages"],
+    "dos": ["animate bars with exponential ease-out", "author SVG icons"],
+    "donts": ["no gradients", "no rounded corners", "no soft shadows", "no emoji icons"]
+  }
+}
