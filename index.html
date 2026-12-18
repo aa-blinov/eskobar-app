@@ -39,6 +39,16 @@
     cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
   }
   .lang-btn.active { background: var(--yellow); }
+  .model-switch { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-size: .85rem; font-weight: 700; flex-wrap: wrap; }
+  .model-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    border: 2px solid var(--ink); background: var(--panel); color: var(--ink);
+    padding: 6px 12px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); font: inherit;
+  }
+  .model-btn.active { background: var(--blue); }
+  .model-name { font-weight: 800; font-size: .85rem; }
+  .model-meta { font-size: .7rem; color: var(--dim); font-weight: 600; }
+  .model-btn.active .model-meta { color: var(--ink); }
   .panel {
     background: var(--panel); border: var(--border); box-shadow: var(--shadow);
     padding: 24px; margin-bottom: 28px;
@@ -135,6 +145,11 @@
     </div>
     <h1 id="title"></h1>
     <p class="subtitle" id="subtitle"></p>
+    <div class="model-switch">
+      <span id="modelLabel"></span>
+      <button class="model-btn" data-model="lite"><span class="model-name"></span><span class="model-meta"></span></button>
+      <button class="model-btn" data-model="full"><span class="model-name"></span><span class="model-meta"></span></button>
+    </div>
   </header>
 
   <section class="panel">
@@ -161,7 +176,10 @@ import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transfo
 
 env.allowLocalModels = false;
 
-const MODEL_ID = 'Xenova/paraphrase-multilingual-mpnet-base-v2';
+const MODELS = {
+  lite: { id: 'Xenova/paraphrase-multilingual-mpnet-base-v2', head: 'head.json', pooling: 'mean', size: '~280 MB', acc: '69.8%' },
+  full: { id: 'Xenova/bge-m3', head: 'head_bge_m3.json', pooling: 'cls', size: '~570 MB', acc: '79.0%' },
+};
 const CLASS_KEYS = ['norm', 'meh', 'crap']; // индексы совпадают с browser_head.json
 
 const I18N = {
@@ -171,9 +189,12 @@ const I18N = {
     add: '+ Добавить вариант',
     go: 'Классифицировать',
     working: 'КЛАССИФИЦИРУЮ…',
-    statusLoading: 'Загружаю модель в браузер… первый раз это ~100 МБ, дальше из кэша',
+    statusLoading: 'Загружаю модель в браузер… первый раз это {size}, дальше из кэша',
     statusClassifying: 'Считаю эмбеддинги прямо в вашем браузере…',
     modelProgress: 'Загрузка модели',
+    modelLabel: 'Модель:',
+    modelLite: 'Лёгкая',
+    modelFull: 'Полная',
     errFew: 'Нужно минимум 2 непустых варианта',
     errModel: 'Не удалось загрузить модель',
     errGeneric: 'Ошибка',
@@ -201,9 +222,12 @@ const I18N = {
     add: '+ Add option',
     go: 'Classify',
     working: 'CLASSIFYING…',
-    statusLoading: 'Loading the model into your browser… ~100 MB the first time, cached afterwards',
+    statusLoading: 'Loading the model into your browser… {size} the first time, cached afterwards',
     statusClassifying: 'Computing embeddings right in your browser…',
     modelProgress: 'Loading model',
+    modelLabel: 'Model:',
+    modelLite: 'Lite',
+    modelFull: 'Full',
     errFew: 'Need at least 2 non-empty options',
     errModel: 'Failed to load the model',
     errGeneric: 'Error',
@@ -228,7 +252,9 @@ const I18N = {
 
 let lang = localStorage.getItem('eskobar-lang')
   || (navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en');
+let modelKey = localStorage.getItem('eskobar-model') || 'lite';
 let T = I18N[lang];
+const modelCache = {}; // modelKey -> { extractorPromise, headPromise }
 
 const optionsEl = document.getElementById('options');
 const resultsEl = document.getElementById('results');
@@ -240,9 +266,6 @@ const progressFill = document.getElementById('model-progress-fill');
 const progressText = document.getElementById('model-progress-text');
 const goBtn = document.getElementById('goBtn');
 
-let extractorPromise = null;
-let headPromise = null;
-
 function applyLang() {
   T = I18N[lang];
   document.documentElement.lang = lang;
@@ -252,8 +275,17 @@ function applyLang() {
   goBtn.textContent = T.go;
   document.getElementById('footer').textContent = T.footer;
   document.getElementById('privacy').textContent = T.privacy;
+  document.getElementById('modelLabel').textContent = T.modelLabel;
   document.querySelectorAll('.lang-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.lang === lang));
+  document.querySelectorAll('.model-btn').forEach(b => {
+    const m = MODELS[b.dataset.model];
+    b.classList.toggle('active', b.dataset.model === modelKey);
+    b.title = m.size + ' · ' + T.modelProgress + ' ' + m.acc;
+    b.querySelector('.model-name').textContent =
+      b.dataset.model === 'lite' ? T.modelLite : T.modelFull;
+    b.querySelector('.model-meta').textContent = m.size + ' · ' + m.acc;
+  });
   optionsEl.querySelectorAll('input').forEach((inp, i) => {
     inp.placeholder = T.optionPh + ' ' + (i + 1);
   });
@@ -265,6 +297,13 @@ function applyLang() {
 
 document.querySelectorAll('.lang-btn').forEach(b => {
   b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); });
+});
+document.querySelectorAll('.model-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    modelKey = b.dataset.model;
+    localStorage.setItem('eskobar-model', modelKey);
+    applyLang();
+  });
 });
 
 function addOption(value = '') {
@@ -285,11 +324,18 @@ function addOption(value = '') {
   optionsEl.appendChild(row);
 }
 
+function getModelCache() {
+  if (!modelCache[modelKey]) modelCache[modelKey] = {};
+  return modelCache[modelKey];
+}
+
 function getExtractor() {
-  if (!extractorPromise) {
+  const cache = getModelCache();
+  if (!cache.extractorPromise) {
+    const cfg = MODELS[modelKey];
     progressEl.style.display = 'block';
     progressText.textContent = T.modelProgress + ': 0%';
-    extractorPromise = pipeline('feature-extraction', MODEL_ID, {
+    cache.extractorPromise = pipeline('feature-extraction', cfg.id, {
       quantized: true,
       progress_callback: (p) => {
         if (p.status === 'progress' && p.total) {
@@ -304,19 +350,20 @@ function getExtractor() {
       progressEl.style.display = 'none';
       return extractor;
     }).catch(e => {
-      extractorPromise = null;
+      cache.extractorPromise = null;
       progressEl.style.display = 'none';
       throw e;
     });
   }
-  return extractorPromise;
+  return cache.extractorPromise;
 }
 
 function getHead() {
-  if (!headPromise) {
-    headPromise = fetch('head.json').then(r => r.json());
+  const cache = getModelCache();
+  if (!cache.headPromise) {
+    cache.headPromise = fetch(MODELS[modelKey].head).then(r => r.json());
   }
-  return headPromise;
+  return cache.headPromise;
 }
 
 function softmax(logits) {
@@ -328,8 +375,8 @@ function softmax(logits) {
 
 async function embedTexts(texts) {
   const extractor = await getExtractor();
-  const out = await extractor(texts, { pooling: 'mean', normalize: true });
-  return out.tolist(); // [n, 768]
+  const out = await extractor(texts, { pooling: MODELS[modelKey].pooling, normalize: true });
+  return out.tolist();
 }
 
 function classifyWithHead(embeddings, head) {
@@ -357,7 +404,7 @@ async function classify() {
   goBtn.disabled = true;
   goBtn.textContent = T.working;
   statusEl.style.display = 'block';
-  statusEl.textContent = T.statusLoading;
+  statusEl.textContent = T.statusLoading.replace('{size}', MODELS[modelKey].size);
   try {
     const head = await getHead();
     statusEl.textContent = T.statusClassifying;
