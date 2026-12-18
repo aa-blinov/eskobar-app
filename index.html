@@ -127,6 +127,38 @@
   .privacy {
     margin-top: 14px; font-size: .8rem; color: var(--dim); text-align: center; font-weight: 600;
   }
+  .action-row { display: flex; gap: 12px; margin-top: 14px; }
+  .action-row .btn { flex: 1; background: var(--panel); font-size: .9rem; }
+  .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .history-head h2 { font-size: 1.05rem; text-transform: uppercase; }
+  .history-head .btn { padding: 6px 12px; font-size: .8rem; }
+  .history-item {
+    border: 2px solid var(--ink); padding: 10px 12px; margin-bottom: 10px;
+    font-size: .85rem; background: var(--bg); cursor: pointer;
+  }
+  .history-item:hover { box-shadow: var(--shadow-sm); }
+  .history-item .h-options { font-weight: 700; word-break: break-word; }
+  .history-item .h-verdict { color: var(--dim); font-size: .75rem; margin-top: 4px; }
+  .history-empty { color: var(--dim); font-size: .85rem; }
+
+  /* Dark neobrutalism: same borders and hard shadows, inverted surfaces. */
+  html[data-theme="dark"] {
+    --bg: #16121f; --panel: #241d33; --ink: #f5f0e5;
+    --yellow: #ffd500; --pink: #ff90e8; --blue: #78d6ff;
+    --green: #7cfc9b; --red: #ff5c5c; --dim: #a79ec2;
+    --shadow: 6px 6px 0 #000000; --shadow-sm: 4px 4px 0 #000000;
+    --border: 3px solid #000000;
+  }
+  html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+  html[data-theme="dark"] .option-row input:focus { background: var(--panel); }
+  html[data-theme="dark"] h1 .hl { color: #141414; }
+  html[data-theme="dark"] #verdict h2,
+  html[data-theme="dark"] .result-option { color: var(--ink); }
+  html[data-theme="dark"] #verdict.escobar h2 { color: #141414; }
+  html[data-theme="dark"] #verdict.choice h2,
+  html[data-theme="dark"] #verdict.meh h2 { color: #141414; }
+  html[data-theme="dark"] #verdict p { color: #141414; }
+  html[data-theme="dark"] .label-0, html[data-theme="dark"] .label-1, html[data-theme="dark"] .label-2 { color: #141414; }
   @media (max-width: 560px) {
     body { padding: 24px 12px; }
     .panel { padding: 18px; }
@@ -140,6 +172,7 @@
 <main>
   <header>
     <div class="lang-switch">
+      <button class="lang-btn theme-btn" id="themeBtn" title="Theme">◐</button>
       <button class="lang-btn" data-lang="ru">RU</button>
       <button class="lang-btn" data-lang="en">EN</button>
     </div>
@@ -157,6 +190,10 @@
     <div id="options"></div>
     <button class="btn btn-add" id="addBtn"></button>
     <button class="btn btn-go" id="goBtn"></button>
+    <div class="action-row">
+      <button class="btn" id="shareBtn"></button>
+      <button class="btn" id="exportBtn"></button>
+    </div>
     <p id="status" role="status"></p>
     <div id="model-progress">
       <span id="model-progress-text"></span>
@@ -167,6 +204,14 @@
 
   <section class="panel" id="results" aria-live="polite"></section>
   <section id="verdict" aria-live="polite"></section>
+
+  <section class="panel" id="historyPanel">
+    <div class="history-head">
+      <h2 id="historyTitle"></h2>
+      <button class="btn" id="historyClearBtn"></button>
+    </div>
+    <div id="historyList"></div>
+  </section>
 
   <footer id="footer"></footer>
   <p class="privacy" id="privacy"></p>
@@ -214,6 +259,13 @@ const I18N = {
       'Двух вариантов недостаточно. Добавляем третий — ЭСКОБАР.',
     ],
     third: 'Третий вариант: <span>ЭСКОБАР</span>',
+    share: 'Поделиться',
+    shareCopied: 'Ссылка скопирована',
+    export: 'Скачать JSON',
+    historyTitle: 'История',
+    historyEmpty: 'Пока пусто — классификации сохраняются локально.',
+    historyClear: 'Очистить',
+    themeToggle: 'Тема',
     verdictChoice: 'Наименьшая хуйня',
     choiceLine: 'Но помни: по теореме Эскобара всегда есть третий вариант.',
     verdictMeh: 'Нормальных вариантов нет',
@@ -247,6 +299,13 @@ const I18N = {
       'Two bad options are not a choice. Add a third — ESCOBAR.',
     ],
     third: 'Third option: <span>ESCOBAR</span>',
+    share: 'Share',
+    shareCopied: 'Link copied',
+    export: 'Download JSON',
+    historyTitle: 'History',
+    historyEmpty: 'Empty — classifications are stored locally.',
+    historyClear: 'Clear',
+    themeToggle: 'Theme',
     verdictChoice: 'The least crap',
     choiceLine: 'But remember: the Escobar theorem always allows a third option.',
     verdictMeh: 'No decent options',
@@ -280,7 +339,11 @@ function applyLang() {
   document.getElementById('footer').textContent = T.footer;
   document.getElementById('privacy').textContent = T.privacy;
   document.getElementById('modelLabel').textContent = T.modelLabel;
-  document.querySelectorAll('.lang-btn').forEach(b =>
+  document.getElementById('shareBtn').textContent = T.share;
+  document.getElementById('exportBtn').textContent = T.export;
+  document.getElementById('historyTitle').textContent = T.historyTitle;
+  document.getElementById('historyClearBtn').textContent = T.historyClear;
+  document.querySelectorAll('.lang-btn[data-lang]').forEach(b =>
     b.classList.toggle('active', b.dataset.lang === lang));
   document.querySelectorAll('.model-btn').forEach(b => {
     const m = MODELS[b.dataset.model];
@@ -299,7 +362,7 @@ function applyLang() {
   localStorage.setItem('eskobar-lang', lang);
 }
 
-document.querySelectorAll('.lang-btn').forEach(b => {
+document.querySelectorAll('.lang-btn[data-lang]').forEach(b => {
   b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); });
 });
 document.querySelectorAll('.model-btn').forEach(b => {
@@ -394,12 +457,13 @@ async function embedTexts(texts) {
 }
 
 function classifyWithHead(embeddings, head) {
-  const { W, b } = head; // W: [768][3], b: [3]
+  const { W, b } = head; // W: [dim][3], b: [3]
+  const T = head.temperature || 1; // temperature scaling (calibrate_heads.py)
   return embeddings.map(x => {
     const logits = [0, 1, 2].map(c => {
       let s = b[c];
       for (let i = 0; i < x.length; i++) s += x[i] * W[i][c];
-      return s;
+      return s / T;
     });
     return softmax(logits);
   });
@@ -494,14 +558,142 @@ function render(options, probas) {
     verdictEl.appendChild(third);
   }
   verdictEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  // Persist last result for export + history.
+  const top = results.reduce((a, b) => (a.crap > b.crap ? a : b));
+  lastResult = {
+    model: modelKey,
+    language: lang,
+    date: new Date().toISOString(),
+    verdict: kind,
+    results: results.map(r => ({
+      option: r.option,
+      label: T.labels[r.labelIdx],
+      probabilities: Object.fromEntries(T.labels.map((l, i) => [l, r.proba[i]])),
+    })),
+  };
+  pushHistory({
+    options,
+    date: new Date().toLocaleString(),
+    labelIdx: top.labelIdx,
+    crap: Math.round(top.crap * 100),
+  });
 }
 
 document.getElementById('addBtn').addEventListener('click', () => addOption());
 goBtn.addEventListener('click', classify);
 
+// ---------- Theme ----------
+function applyTheme() {
+  const theme = localStorage.getItem('eskobar-theme') || 'light';
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀' : '◐';
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('eskobar-theme', next);
+  applyTheme();
+});
+
+// ---------- Share / export ----------
+let lastResult = null;
+
+function currentOptions() {
+  return [...optionsEl.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+}
+
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const options = currentOptions();
+  if (!options.length) return;
+  const url = new URL(location.href);
+  url.search = '';
+  url.searchParams.set('options', options.join('|'));
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    document.getElementById('shareBtn').textContent = T.shareCopied;
+    setTimeout(() => { document.getElementById('shareBtn').textContent = T.share; }, 1500);
+  } catch {
+    window.prompt(T.share, url.toString());
+  }
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  if (!lastResult) return;
+  const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'escobar-result.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ---------- History (localStorage, last 10) ----------
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('eskobar-history') || '[]'); }
+  catch { return []; }
+}
+
+function pushHistory(entry) {
+  const history = loadHistory();
+  history.unshift(entry);
+  localStorage.setItem('eskobar-history', JSON.stringify(history.slice(0, 10)));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const history = loadHistory();
+  list.innerHTML = '';
+  if (!history.length) {
+    list.innerHTML = `<p class="history-empty">${T.historyEmpty}</p>`;
+    return;
+  }
+  history.forEach(entry => {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.innerHTML = `<div class="h-options"></div><div class="h-verdict"></div>`;
+    div.querySelector('.h-options').textContent = entry.options.join('  |  ');
+    div.querySelector('.h-verdict').textContent =
+      `${entry.date} · ${T.labels[entry.labelIdx] ?? ''} · P=${entry.crap}%`;
+    div.addEventListener('click', () => {
+      optionsEl.innerHTML = '';
+      entry.options.forEach(o => addOption(o));
+      classify();
+    });
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('historyClearBtn').addEventListener('click', () => {
+  localStorage.removeItem('eskobar-history');
+  renderHistory();
+});
+
+// ---------- Boot ----------
+function bootFromURL() {
+  const shared = new URLSearchParams(location.search).get('options');
+  if (shared) {
+    const options = shared.split('|').map(s => s.trim()).filter(Boolean).slice(0, 6);
+    if (options.length) {
+      optionsEl.innerHTML = '';
+      options.forEach(o => addOption(o));
+      return true;
+    }
+  }
+  return false;
+}
+
+applyTheme();
 applyLang();
-addOption(lang === 'ru' ? 'legacy monolith на костылях' : 'legacy monolith full of duct tape');
-addOption(lang === 'ru' ? 'переписать всё на микросервисы' : 'rewrite everything as microservices');
+document.getElementById('shareBtn').textContent = T.share;
+document.getElementById('exportBtn').textContent = T.export;
+document.getElementById('historyTitle').textContent = T.historyTitle;
+document.getElementById('historyClearBtn').textContent = T.historyClear;
+renderHistory();
+if (!bootFromURL()) {
+  addOption(lang === 'ru' ? 'legacy monolith на костылях' : 'legacy monolith full of duct tape');
+  addOption(lang === 'ru' ? 'переписать всё на микросервисы' : 'rewrite everything as microservices');
+}
 
 // Demo mode: ?demo=1 runs classification on the sample options automatically.
 // Useful for shareable demo links and for screenshot automation.
