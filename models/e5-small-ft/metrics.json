@@ -1,0 +1,17 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "fine_tuned": true,
+  "epochs": 20,
+  "train": 415,
+  "val": 103,
+  "test": 173,
+  "val_accuracy": 0.7379,
+  "test_accuracy": 0.7225,
+  "frozen_logreg_test_accuracy": 0.688,
+  "split": {
+    "test_ratio": 0.25,
+    "test_seed": 42,
+    "val_ratio": 0.2,
+    "val_seed": 43
+  }
+}

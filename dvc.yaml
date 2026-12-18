@@ -1,0 +1,195 @@
+# DVC pipeline for eskobar-app. Mirrors train_all.py stage by stage:
+#   generate_data.py -> eskobar.py --train (NB) -> train_bge_head.py
+#   -> eval_browser.py --final x3 (mpnet / bge-m3 / e5-small)
+#   -> calibrate_heads.py + sync of browser_head.json/.npz
+#   -> scripts/register_model.py -> pytest tests/
+#
+# All artifacts are plain git-tracked files (cache: false): the dataset and the
+# head weights live in the repo, and DVC here orchestrates the pipeline and
+# version-locks it in dvc.lock (commit dvc.lock together with dvc.yaml).
+# Large binaries (e.g. fine-tuned encoders under models/) are meant for
+# `dvc add` + `dvc push` to the `localstore` remote instead — see docs/dvc.md.
+#
+# Inspect without running anything:  dvc dag / dvc status
+# Run the full pipeline:             dvc repro   (same scope as train_all.py)
+#
+# Scope note: the MLP heads (web/head*_mlp.json via train_mlp_heads.py, a
+# parallel workstream) are intentionally NOT declared here. calibrate_heads.py
+# picks them up when the files exist (it skips missing ones), and
+# scripts/register_model.py registers them via the web/head*.json glob.
+#
+# NOTE on `calibrate`: calibrate_heads.py rewrites web/head*.json IN PLACE,
+# and DVC forbids a file being both a dependency and an output of the same
+# stage, so the head files stay deps-only. Verified empirically on DVC 3.67:
+# `dvc repro` stays correct (no silent loss of calibration), but the head
+# stages + calibrate re-run on every invocation, because the heads on disk
+# carry the temperature while dvc.lock holds the pre-calibration hashes.
+# Treat `dvc repro` as a full pipeline run, exactly like `python train_all.py`
+# — do not expect incrementality around `calibrate`.
+#
+# The sync of browser_head.json/.npz is part of the `calibrate` stage cmd
+# (not a separate stage): train_all.py runs them back-to-back and the order
+# matters — sync must happen AFTER calibration, otherwise browser_head.json
+# keeps a stale temperature. Merging them into one stage is what guarantees
+# that order in DVC (independent stages have no guaranteed execution order).
+
+stages:
+  generate_data:
+    desc: Merge manual_seed.json + living_data.json (+ optional synthetic) into train_data.json
+    cmd: python generate_data.py ${generate.synthetic_count}
+    deps:
+      - generate_data.py
+      - manual_seed.json
+      - living_data.json
+    params:
+      - generate.synthetic_count
+    outs:
+      - train_data.json:
+          cache: false
+
+  train_nb:
+    desc: Naive Bayes on train_data.json -> model.json
+    cmd: python eskobar.py --train
+    deps:
+      - eskobar.py
+      - model.py
+      - train_data.json
+    outs:
+      - model.json:
+          cache: false
+
+  train_bge_head:
+    desc: Server BGE-m3 logreg head -> bge_head.npz (server hot-reloads it by mtime)
+    cmd: python train_bge_head.py
+    deps:
+      - train_bge_head.py
+      - bge_model.py
+      - manual_seed.json
+      - living_data.json
+    outs:
+      - bge_head.npz:
+          cache: false
+
+  # eval_browser.py reads ESCOBAR_BROWSER_MODEL / ESCOBAR_PREFIX at import
+  # time (browser_model.py), so each head stage wraps the run in `python -c`
+  # to set the env portably (works under both cmd.exe and bash), then moves
+  # browser_head.json to the per-model path — exactly what train_all.py does.
+  head_mpnet:
+    desc: Browser logreg head, mpnet (lite/default) -> web/head.json
+    cmd: >-
+      python -c "import os,sys,runpy; os.environ['ESCOBAR_BROWSER_MODEL']='${browser.mpnet_model}'; os.environ['ESCOBAR_PREFIX']='${browser.mpnet_prefix}'; sys.argv=['eval_browser.py','--final']; runpy.run_path('eval_browser.py',run_name='__main__')"
+      && python -c "import os; os.replace('browser_head.json','${browser.mpnet_head}')"
+    deps:
+      - eval_browser.py
+      - browser_model.py
+      - eval.py
+      - manual_seed.json
+      - living_data.json
+    params:
+      - browser.mpnet_model
+      - browser.mpnet_prefix
+      - browser.mpnet_head
+    outs:
+      - ${browser.mpnet_head}:
+          cache: false
+
+  head_bge_m3:
+    desc: Browser logreg head, BGE-m3 (full) -> web/head_bge_m3.json
+    cmd: >-
+      python -c "import os,sys,runpy; os.environ['ESCOBAR_BROWSER_MODEL']='${browser.bge_m3_model}'; os.environ['ESCOBAR_PREFIX']='${browser.bge_m3_prefix}'; sys.argv=['eval_browser.py','--final']; runpy.run_path('eval_browser.py',run_name='__main__')"
+      && python -c "import os; os.replace('browser_head.json','${browser.bge_m3_head}')"
+    deps:
+      - eval_browser.py
+      - browser_model.py
+      - eval.py
+      - manual_seed.json
+      - living_data.json
+    params:
+      - browser.bge_m3_model
+      - browser.bge_m3_prefix
+      - browser.bge_m3_head
+    outs:
+      - ${browser.bge_m3_head}:
+          cache: false
+
+  head_e5_small:
+    desc: "Browser logreg head, e5-small with 'query: ' prefix (tiny) -> web/head_tiny.json"
+    cmd: >-
+      python -c "import os,sys,runpy; os.environ['ESCOBAR_BROWSER_MODEL']='${browser.e5_small_model}'; os.environ['ESCOBAR_PREFIX']='${browser.e5_small_prefix}'; sys.argv=['eval_browser.py','--final']; runpy.run_path('eval_browser.py',run_name='__main__')"
+      && python -c "import os; os.replace('browser_head.json','${browser.e5_small_head}')"
+    deps:
+      - eval_browser.py
+      - browser_model.py
+      - eval.py
+      - manual_seed.json
+      - living_data.json
+    params:
+      - browser.e5_small_model
+      - browser.e5_small_prefix
+      - browser.e5_small_head
+    outs:
+      - ${browser.e5_small_head}:
+          cache: false
+
+  calibrate:
+    desc: Temperature scaling on the val split (seed 43), then sync browser_head.json/.npz from the calibrated default head
+    cmd: >-
+      python calibrate_heads.py
+      && python -c "import shutil; shutil.copyfile('${browser.mpnet_head}','browser_head.json')"
+      && python -c "import json, numpy as np; p = json.load(open('browser_head.json', encoding='utf-8')); np.savez('browser_head.npz', W=np.array(p['W'], dtype=np.float32), b=np.array(p['b'], dtype=np.float32), T=np.float32(p.get('temperature', 1.0)))"
+    deps:
+      - calibrate_heads.py
+      - browser_model.py
+      - eval.py
+      - manual_seed.json
+      - living_data.json
+      - ${browser.mpnet_head}
+      - ${browser.bge_m3_head}
+      - ${browser.e5_small_head}
+    # web/head*_mlp.json are also read by calibrate_heads.py when present, but
+    # are NOT listed as deps: they may not exist on a fresh clone (MLP heads
+    # are a parallel workstream) and a missing dep would fail `dvc repro`.
+    # The head files themselves stay deps-only (no outs): calibrate_heads.py
+    # modifies them in place and a file cannot be both dep and out of one
+    # stage (DVC CircularDependencyError). See the NOTE at the top.
+    outs:
+      - browser_head.json:
+          cache: false
+      - browser_head.npz:
+          cache: false
+
+  register_model:
+    desc: Scan model artifacts and (re)write models/registry.json
+    cmd: python scripts/register_model.py
+    deps:
+      - scripts/register_model.py
+      - model.json
+      - bge_head.npz
+      - browser_head.json
+      - ${browser.mpnet_head}
+      - ${browser.bge_m3_head}
+      - ${browser.e5_small_head}
+    # models/ subdirectories (e.g. models/e5-small-ft/metrics.json from
+    # finetune_encoder.py) are also scanned by the script, but are NOT listed
+    # as deps: the directory may not exist on a fresh clone, and a missing
+    # dep would fail `dvc repro`. Re-run `python scripts/register_model.py`
+    # manually after fine-tuning.
+    outs:
+      - models/registry.json:
+          cache: false
+
+  test:
+    desc: pytest over tests/ (the project's test suite — evaluation scripts are the tests)
+    cmd: python -m pytest tests/ -q
+    deps:
+      - tests/
+      - eskobar.py
+      - model.py
+      - server.py
+      - browser_model.py
+      - bge_model.py
+      - model.json
+      - browser_head.json
+      - ${browser.mpnet_head}
+      - ${browser.bge_m3_head}
+      - ${browser.e5_small_head}

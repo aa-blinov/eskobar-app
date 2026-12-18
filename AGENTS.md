@@ -43,6 +43,11 @@ No build step. No unit test framework yet — evaluation scripts are the tests.
   name; switching `ESCOBAR_BROWSER_MODEL` without its own cache mixes vectors.
 - **`web/head.json` and `browser_head.json` must stay in sync** — copy after
   every `eval_browser.py --final`.
+- **`browser_head.npz` can go stale silently.** It once held a 384-d head
+  from a different model (no temperature) while the json was re-synced;
+  `LogregHead.load()` served the stale head. Fixed: load() prefers the json,
+  train_all.py rebuilds the npz from it AFTER calibrate_heads.py, and
+  tests/test_heads.py::test_browser_head_artifacts_stay_in_sync guards it.
 - **Server hot-reload watches mtime** of `model.json` / `bge_head.npz`;
   CLI `--teach` while the server runs is safe because of this.
 - **Browser model quality is lower** (69.8% vs 79.0% server). Do not claim

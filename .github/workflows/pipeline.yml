@@ -1,0 +1,69 @@
+name: pipeline
+
+# Manual-only training pipeline.
+#
+# Deliberately NOT triggered by push or pull_request: a run downloads three
+# sentence-transformer encoders (hundreds of MB each), retrains the Naive
+# Bayes model, the server BGE head and all browser heads, calibrates them and
+# runs the test suite — far too heavy and slow for a per-push check. The fast
+# checks (pytest without torch, house style) live in ci.yml and run on every
+# push; this workflow is started by hand from the Actions tab ("Run workflow")
+# when the dataset or the training code changed and fresh web/head*.json
+# artifacts are needed.
+#
+# Steps:
+#   1. install core + ML + dev requirements (CPU-only torch)
+#   2. python train_all.py — regenerate train_data.json, retrain NB
+#      (eskobar.py --train), the server BGE head (train_bge_head.py) and the
+#      three browser heads (eval_browser.py --final per model), sync
+#      browser_head.json, calibrate temperatures, run pytest
+#   3. python -m pytest tests/ -q — explicit test step with its own log
+#      (train_all.py already ends with pytest; this one is for clarity)
+#   4. python scripts/register_model.py — refresh models/registry.json
+#   5. upload web/ (the GitHub Pages build) as a workflow artifact
+#
+# Publishing to gh-pages is a separate, deliberate step (see CONTRIBUTING.md
+# and docs/dvc.md): this workflow only produces the artifact, it does not
+# deploy anything.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    name: Train all heads and package web/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt -r requirements-ml.txt -r requirements-dev.txt
+
+      - name: Train everything (data -> NB -> BGE head -> browser heads -> calibrate)
+        run: python train_all.py
+        env:
+          PYTHONIOENCODING: utf-8
+
+      - name: Test
+        run: python -m pytest tests/ -q
+
+      - name: Refresh model registry
+        run: python scripts/register_model.py
+
+      - name: Upload web/ build (GitHub Pages artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: web/
+          if-no-files-found: error

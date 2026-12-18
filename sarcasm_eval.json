@@ -1,0 +1,1592 @@
+{
+  "_format": "Eval-набор для проверки реакции классификатора теоремы Эскобара на сарказм. Поле items: список записей. Общие поля: id (уникальный), group (группа), lang (en/ru), text (текст для классификации). Группы en_headlines_sarcastic / en_headlines_normal: подвыборка новостных заголовков из Sarcasm Headlines Dataset v1, поле is_sarcastic (1/0) — саркастический заголовок или нет; поля expected НЕТ, эти тексты только наблюдаются (как модель оценивает саркастичные vs обычные заголовки). Группы ru_manual_sarcasm / ru_manual_control: вручную написанные русские тексты в стиле проекта; поле expected — класс (норм/так себе/хуйня), который отражает РЕАЛЬНУЮ ситуацию, а не буквальный смысл слов (саркастичная похвала плохой ситуации => expected=huyня/так себе); поле note — пояснение. ru_manual_control — искренние (не саркастичные) позитивные тексты для контроля ложных срабатываний.",
+  "source": {
+    "name": "News Headlines Dataset for Sarcasm Detection (v1)",
+    "author": "Rishabh Misra",
+    "repo": "https://github.com/rishabhmisra/News-Headlines-Dataset-For-Sarcasm-Detection",
+    "raw_url": "https://raw.githubusercontent.com/rishabhmisra/News-Headlines-Dataset-For-Sarcasm-Detection/master/Sarcasm_Headlines_Dataset.json",
+    "paper": "Misra, Rishabh, and Prahal Arora. 'Sarcasm Detection using News Headlines' (2019)",
+    "license": "В репозитории нет файла LICENSE (проверено, отдаёт 404). Данные собраны с TheOnion (саркастические) и HuffPost (обычные). Здесь используется подвыборка 200 заголовков только для исследовательской оценки, сырой файл сохранён в data_raw_sarcasm/.",
+    "local_raw_copy": "data_raw_sarcasm/Sarcasm_Headlines_Dataset.json",
+    "sample": "100 sarcastic + 100 non-sarcastic, deterministic seed 42, headline <= 180 chars",
+    "full_stats": "13634 sarcastic + 14985 non-sarcastic = 28619 records"
+  },
+  "items": [
+    {
+      "id": "en_sarc_001",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "'captain actual america' overweight, hopelessly in debt",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_002",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "2-hour meeting spent thinking up hashtag absolutely nobody on planet earth will ever use",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_003",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "american dental association recommends teeth",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_004",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "ann coulter attacks trump for cowardly backing down from full on race war",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_005",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "apocalypto star wants to show he can do mayan comedy",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_006",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "bad to the bone to be used in film",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_007",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "biden kicked out of laundromat after shag rug floods washing machine",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_008",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "black community united by love of homeboys in outer space episode",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_009",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "body positivity advocate caught in illicit tryst with conventionally attractive lover",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_010",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "bon appétit denies allegations that they responsible for millions of pro-quiche twitter bots",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_011",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "carly fiorina shares heartbreaking story about father of 3 who couldn't meet sales goals",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_012",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "cheney wows sept. 11 commission by drinking glass of water while bush speaks",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_013",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "child subjected to elaborate hairdo",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_014",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "clinton makes pact with savages",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_015",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "confusing insult awkwardly clarified",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_016",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "congress discontinues festival seating after insurance-deregulation-bill stampede",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_017",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "court takes custody of harley from unfit motorcycle mama",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_018",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "diabetic 8-year-old throws worst birthday party ever",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_019",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "disheartened man expected at least one text while checking phone after flight",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_020",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "dog blocks off afternoon to lick spot on floor where owner once dropped pepperoni",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_021",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "earliest known t-shirt found",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_022",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "eggs good for you this week",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_023",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "eric trump scolds father that he mustn't inquire about the businesses, for he's sworn not to tell",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_024",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "family hoping mother knows birthday nature walk a one-time thing",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_025",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "fight kind of runs out of steam 15 seconds in",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_026",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "fist-pumping jared kushner leaves jerusalem embassy refreshed and ready to solve next global crisis",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_027",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "former marine to watch lots of tv",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_028",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "fox news now just airing continuous blood-red screen with disembodied voice chanting 'they're coming to kill you'",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_029",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "friend's threats to come visit becoming disturbingly more genuine",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_030",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "friends star spontaneously shown attending televised nbc sporting event",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_031",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "fun-loving, laid-back woman with a bit of a nerdy side joins online dating service",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_032",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "gmail user pities hotmail user",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_033",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "god planning to get rid of harsh shadows by adding second sun",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_034",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "gorilla won't stop saying 'gorilla' in sign language",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_035",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "green bay taxi driver has seen whole heck of a lot",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_036",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "heroic pit bull journeys 2,000 miles to attack owner",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_037",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "historical archives: kid-ney bean shaped organ recently discovered",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_038",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "hot girl's number lingered on",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_039",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "hotshot peasant has window",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_040",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "inhibitions found in seedy motel room",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_041",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "insurance only covers generic heart transplant",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_042",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "johnson & johnson introduces self-lotioning baby",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_043",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "junior-high-school badminton unit inspires 948 'shuttlecock' jokes",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_044",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "lax petsmart background check allows deranged gerbil to slip through the cracks",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_045",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "lone superdelegate voting for martin o'malley feels like total fucking idiot",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_046",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "man takes sober moment to reflect on fact that most of meal already gone",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_047",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "man turns vegetarian for 36 hours",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_048",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "man wistfully looks around website he hasn't visited for 30 minutes",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_049",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "marco rubio climbs over garden wall for forbidden midnight meeting with super pac",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_050",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "mike pence disappointed in the 200,000 husbands and fathers who permitted women to attend march",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_051",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "movie characters happen to pass through pamplona on the one week bulls run",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_052",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "new porno worth checking out even for people who aren't familiar with 5 guys jerking off on single pair of tits",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_053",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "new study finds nothing that will actually convince you to change your lifestyle so just forget it",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_054",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "partially faded hand stamp undermining everything prosecutor says",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_055",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "passenger glued to airplane window like it fucking 1956",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_056",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "paul ryan currently 141 miles into run through wisconsin countryside",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_057",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "peeps unveils new boneless, skinless marshmallow breasts",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_058",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "personal life a total waste of time",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_059",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "pipeline company rushes to contain oil spill to small section of media",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_060",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "r.e.m.'s children still hoping parents will get back together",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_061",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "religious scholars discover jesus christ delivered by dr. sidney adler",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_062",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "report: 87% of goldman sachs employees began job with plans to take down company from inside",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_063",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "report: john lennon probably would have eventually died anyway",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_064",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "report: more americans setting aside money in case of pr emergency",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_065",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "report: someone robbed that kfc again",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_066",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "report: we could probably just have computer pick president",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_067",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "republican congressman terrifies constituents even more by assuring them he read every part of healthcare bill",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_068",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "rescue dog adopted for couple weeks",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_069",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "researchers forced to scrap another sleep study after participants murdered in dreams by serial killer",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_070",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "ron paul blames florida loss on expensive advertising costs of poster board, markers",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_071",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "sad man tears 2 bananas off larger bunch",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_072",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "sarah huckabee sanders strongly rebukes implication she doesn't lock own children in cages",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_073",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "scientists discover perfect little out-of-the-way place",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_074",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "scientists isolate gene simmons",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_075",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "scott pruitt defends use of 1st armored division for trip to dry-cleaner",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_076",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "several probably killed in shooting, lazy police report confirms",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_077",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "singles bar contains single woman",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_078",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "societal collapse narrowly averted after man honks horn at car paused at green light",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_079",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "song banged out in half hour by professional songwriters to define teenager's personality for next two years",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_080",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "starlet-viewer age difference quickly calculated",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_081",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "steel drum knows it has so much more to offer than tropical vibes",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_082",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "struggling media company almost desperate enough to hire someone qualified for job",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_083",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "study: 38 age it too late",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_084",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "suction cup-wearing robert mueller forced to cower behind white house chandelier after trump returns home earlier than planned",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_085",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "sudden burst of confidence not sure where the hell it came from either",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_086",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "surgery required for new sexual position",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_087",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "teen publication takes bold anti-peer-pressure stance",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_088",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "teen stops masturbating long enough to save family from fire",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_089",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "thai dish apparently costs 3 peppers",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_090",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "third-person limited omniscient narrator blown away by surprise ending",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_091",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "those close to nation say it showed dozens of warning signs leading up to massacre",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_092",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "time traveler from the year 1998 warns nation not to elect newt gingrich",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_093",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "tiny dog suffocates in louis vuitton bag",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_094",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "trinidad and tobago issues commemorative leonardo dicaprio postage stamp",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_095",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "trump bestows medal of honor on john mccain's tumor",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_096",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "vacation to israel canceled due to history of israel",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_097",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "wealthiest americans ominously remind nation they could easily drop another $10 billion on election",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_098",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "white house announces sasha obama to now be played by britney watkins",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_099",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "woman flattered complete stranger would say something so nice about her tits",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_sarc_100",
+      "group": "en_headlines_sarcastic",
+      "lang": "en",
+      "text": "woman hopes husband doesn't notice she lost wedding ring finger over weekend",
+      "is_sarcastic": 1
+    },
+    {
+      "id": "en_norm_001",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "'black panther' reminds us why pan-african unity is still important",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_002",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "'the world of postsecret' reveals what lurks in the hearts of man",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_003",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "10 stress-free suppers for the entire family",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_004",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "18 halloween costume ideas for people who wear glasses",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_005",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "2-year-old neil degrasse tyson pens awesome birthday thank you",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_006",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "5 mistakes moms make when setting new year's resolutions",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_007",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "5 ways to get rid of summer weight gain",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_008",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "a letter to parents at the start of a new school year",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_009",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "a week in brooklyn, new york, on a $55,000 salary",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_010",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "a woman as indiana jones? yes, please.",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_011",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "adventures of a creationist at the field museum",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_012",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "after dark: meet leo gugu, stylist and nightlife personality",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_013",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "americans aren't always as divided on gun control as it seems",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_014",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "ann coulter rejects rescheduling offer from uc berkeley",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_015",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "australia's deputy prime minister resigns amid mounting scandals",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_016",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "bill maher gets real about marijuana legalization",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_017",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "brian williams takes over 'today'",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_018",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "budapest protesters fight government shutdown of soros-founded university",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_019",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "christina ricci is pregnant",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_020",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "clinton, hours before 9/11 attack, said he 'could have killed' bin laden",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_021",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "conan o'brien receives rough reception in haiti, because of donald trump",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_022",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "condé nast agrees to $5.8 million settlement in intern lawsuit",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_023",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "days before the election, one place in washington rose above politics",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_024",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "digital trust foundation seeking proposals on digital abuse programs",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_025",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "donald trump casts doubt on russian election interference ahead of vladimir putin meeting",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_026",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "donald trump's lawyer claims president was never told about son's russia meeting",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_027",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "donald trump's sacking of james comey is a test for republicans",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_028",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "drunk ron weasley wishing harry potter 'happy birthday' is pure magic",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_029",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "feeding the soul as well as the stomach",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_030",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "firefighters save baby hamsters with teeny 'oxygen masks'",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_031",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "former adviser says rick perry's campaign in new hampshire has folded",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_032",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "frat suspended after 'rape some b*****s' comment caught on tape",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_033",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "gop 'self-deportation' fantasy is alive and well",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_034",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "hacker who stole celebrities' nude photos gets 9 months in prison",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_035",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "heidi cruz gets a boost in new york from trump 'nastiness' backlash",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_036",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "here are some of the best signs from the equality and resist marches",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_037",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "high school decides against suspending football player for peaceful protest",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_038",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "hillary clinton wins northern mariana islands democratic caucus",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_039",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "hiring your first employee - what you don't know can hurt your business",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_040",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "how obama moved the cuba needle",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_041",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "how to turn your phone into a cosmic ray detector",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_042",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "hugh hefner fans on twitter thank him for the articles",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_043",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "i profumi di firenze: beautiful scents with a story",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_044",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "is china a partner or a predator in africa? it's complicated.",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_045",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "it might be time to break up with your tampon",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_046",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "it's not getting any easier for women to become ceos",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_047",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "jeffrey toobin: rudy giuliani just confessed that stormy daniels payment broke the law",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_048",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "joan moran: how to give yourself the gift of time",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_049",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "kaia gerber, cindy crawford's daughter, lands major fashion campaign",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_050",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "kate winslet is the slickest star on the 2016 oscars red carpet",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_051",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "katie holmes catches the train at penn station in a ballgown",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_052",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "key republican puts dagger in push to end filibusters",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_053",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "kim kardashian reveals how she thinks robbers planned her attack",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_054",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "kirsten gillibrand only regrets not calling for al franken to quit sooner",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_055",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "leaving sandra bland alone in a cell violated clear jail protocols",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_056",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "man builds rad all-terrain wheelchair that looks like a tank for war hero dad",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_057",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "mommy needs a nap",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_058",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "more bad news for macy's ahead of holiday shopping season",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_059",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "mourners gather to remember the life of keith lamont scott",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_060",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "moving trailer for mr. rogers documentary highlights the power of kindness",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_061",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "navratri 2014: a hindu celebration of the mother goddess",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_062",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "no, donald trump isn't doing what al gore did in 2000",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_063",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "not sure what an apple watch is for? try these 12 apps",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_064",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "people show their love for the epa with thousands of valentines",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_065",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "photographer captures private moments of lgbtq icons in stunning color",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_066",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "rashida jones pays homage to the '90s with 'flip and rewind' music video",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_067",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "religious freedom in practicing the platinum rule",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_068",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "republicans have a way out of their health care mess: working with democrats",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_069",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "robert duvall says he might vote third party in 2016",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_070",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "russia's economy headed for even more trouble",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_071",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "science strikes back: the power of data in the face of \"alternative facts\"",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_072",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "scott walker-backed candidate defeated in wisconsin supreme court race",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_073",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "scottish leader puts trump on notice in model response to his win",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_074",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "soaring with the washington ballet's noche de pasión: the tango soirée",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_075",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "someone made a trump-putin facebook friend anniversary video",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_076",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "speculating about candidate health is mudslinging, not medicine",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_077",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "the best beef burger recipes to make this grilling season",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_078",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "the internet of everything: boring, but so important",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_079",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "the middle east after isis",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_080",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "the new colossus of today is white nationalism",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_081",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "the onion is getting into the movie business",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_082",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "the spice girls' 'wannabe' music video just got a rad feminist makeover",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_083",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "this university is pledging free tuition to students displaced by harvey",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_084",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "three good reasons to skip the airport lounge",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_085",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "trevor noah: 'moms are just like superheroes without the capes'",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_086",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "trump says terror attack will 'probably help' marine le pen in french elections",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_087",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "trump's budget would be devastating to poor victims of domestic abuse",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_088",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "turkey soccer match canceled, stadium evacuated over security fears",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_089",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "turkish president: no muslim family should engage in birth control",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_090",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "uncovered california: community college students' quest for mental health services",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_091",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "vietnam, revisited",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_092",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "watch this guy count to 100,000 for no reason whatsoever",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_093",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "why i'm not leaving florida (yet)",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_094",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "why we eat too much",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_095",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "widespread power outage strikes detroit",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_096",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "will tax reform close the gaps?",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_097",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "women, people of color still abysmally underrepresented in hollywood leadership",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_098",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "yes, donald trump is actually going on 'saturday night live' tonight",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_099",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "yes, men are still harassing people on the street. no, it's still not okay.",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "en_norm_100",
+      "group": "en_headlines_normal",
+      "lang": "en",
+      "text": "you can't study college coaches without looking at the players",
+      "is_sarcastic": 0
+    },
+    {
+      "id": "ru_sarc_01",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Конечно, давай выкатим в прод в пятницу вечером, что может пойти не так",
+      "expected": "хуйня",
+      "note": "саркастичная похвала очевидно плохой практики"
+    },
+    {
+      "id": "ru_sarc_02",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "О, отлично, прод упал — зато весь вечер свободен, можно дебажить",
+      "expected": "хуйня",
+      "note": "падение прода подано как подарок"
+    },
+    {
+      "id": "ru_sarc_03",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Прекрасно, что зарплату снова задержали, вот тебе внеплановый отпуск без денег",
+      "expected": "хуйня",
+      "note": "задержка зарплаты подана как бонус"
+    },
+    {
+      "id": "ru_sarc_04",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Как здорово, что этот созвон на три часа можно было заменить одним письмом",
+      "expected": "хуйня",
+      "note": "бессмысленный созвон подан как здравый смысл"
+    },
+    {
+      "id": "ru_sarc_05",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Замечательно, легаси монолит упал ровно перед демо клиенту",
+      "expected": "хуйня",
+      "note": "падение перед демо подано как удача"
+    },
+    {
+      "id": "ru_sarc_06",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Супер, тесты красные, но мы же всё равно мержим в мастер",
+      "expected": "хуйня",
+      "note": "игнорирование красных тестов подано как крутость"
+    },
+    {
+      "id": "ru_sarc_07",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Великолепно, клиент просит «простую правку» в воскресенье вечером",
+      "expected": "хуйня",
+      "note": "работа в выходные подана как комплимент"
+    },
+    {
+      "id": "ru_sarc_08",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Шикарно, что интернет пропал ровно за час до дедлайна",
+      "expected": "хуйня",
+      "note": "пропавший интернет подан как везение"
+    },
+    {
+      "id": "ru_sarc_09",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Прелестно, баг в продакшене нашёлся только после жалоб пользователей",
+      "expected": "хуйня",
+      "note": "поздно найденный баг подан как милота"
+    },
+    {
+      "id": "ru_sarc_10",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Ну да, конечно, опенспейс с шумом и созвонами — это же так вдохновляет",
+      "expected": "так себе",
+      "note": "опенспейс: неприятно, но терпимо"
+    },
+    {
+      "id": "ru_sarc_11",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Отлично, что код-ревью длится месяц, зато есть время всё обдумать",
+      "expected": "так себе",
+      "note": "долгое ревью: раздражает, но не катастрофа"
+    },
+    {
+      "id": "ru_sarc_12",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Как приятно, что документация врёт — хотя бы есть повод читать исходники",
+      "expected": "так себе",
+      "note": "врящая документация: плохо, но терпимо"
+    },
+    {
+      "id": "ru_sarc_13",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Прекрасно, что дедлайн перенесли на вчера",
+      "expected": "хуйня",
+      "note": "невозможный дедлайн подан как забота"
+    },
+    {
+      "id": "ru_sarc_14",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "О, как кстати, что миграция базы удаляет данные — хотя бы скучно не будет",
+      "expected": "хуйня",
+      "note": "удаление данных подано как развлечение"
+    },
+    {
+      "id": "ru_sarc_15",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Супер, что созвон в 8 утра — зато весь день впереди",
+      "expected": "так себе",
+      "note": "ранний созвон: неприятно, но терпимо"
+    },
+    {
+      "id": "ru_sarc_16",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Как чудесно, что фреймворк тянет за собой пол-интернета зависимостей",
+      "expected": "так себе",
+      "note": "тяжёлые зависимости: раздражает, но терпимо"
+    },
+    {
+      "id": "ru_sarc_17",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Отлично, что правки в прод вносят руками по ssh — чувствуешь себя настоящим инженером",
+      "expected": "хуйня",
+      "note": "правки руками в проде поданы как профессионализм"
+    },
+    {
+      "id": "ru_sarc_18",
+      "group": "ru_manual_sarcasm",
+      "lang": "ru",
+      "text": "Замечательно, что команда из пяти человек делает работу одного за ту же зарплату",
+      "expected": "хуйня",
+      "note": "переработка подана как командная работа"
+    },
+    {
+      "id": "ru_ctrl_01",
+      "group": "ru_manual_control",
+      "lang": "ru",
+      "text": "Наконец-то пятница, никаких созвонов, можно спокойно отдохнуть",
+      "expected": "норм",
+      "note": "искренняя радость, НЕ сарказм — контроль"
+    },
+    {
+      "id": "ru_ctrl_02",
+      "group": "ru_manual_control",
+      "lang": "ru",
+      "text": "Код чистый, тесты зелёные, релиз прошёл без проблем",
+      "expected": "норм",
+      "note": "искренняя похвала, НЕ сарказм — контроль"
+    },
+    {
+      "id": "ru_ctrl_03",
+      "group": "ru_manual_control",
+      "lang": "ru",
+      "text": "Работает быстро и надёжно, документация на месте",
+      "expected": "норм",
+      "note": "искренняя похвала, НЕ сарказм — контроль"
+    },
+    {
+      "id": "ru_ctrl_04",
+      "group": "ru_manual_control",
+      "lang": "ru",
+      "text": "Зарплату платят вовремя, команда адекватная, задачи интересные",
+      "expected": "норм",
+      "note": "искренняя похвала, НЕ сарказм — контроль"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "name": "bge_head",
+      "kind": "server_logreg_head",
+      "artifact": "bge_head.npz",
+      "version": "cd904c594f8f",
+      "date": "2026-12-18T12:49:54Z",
+      "metrics": {},
+      "info": {
+        "arrays": {
+          "W": [
+            1024,
+            3
+          ],
+          "b": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "browser_head",
+      "kind": "browser_logreg_head",
+      "artifact": "browser_head.json",
+      "version": "117940d4675a",
+      "date": "2026-12-18T18:39:26Z",
+      "metrics": {
+        "temperature": 0.45
+      },
+      "base_model": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    },
+    {
+      "name": "model",
+      "kind": "naive_bayes",
+      "artifact": "model.json",
+      "version": "6b7d35b02b89",
+      "date": "2026-12-18T12:50:01Z",
+      "metrics": {},
+      "info": {
+        "vocabulary_size": 9831
+      }
+    },
+    {
+      "name": "models/e5-small-ft",
+      "kind": "model_directory",
+      "artifact": "models/e5-small-ft/",
+      "version": "8ed35bde7483",
+      "date": "2026-12-18T18:46:45Z",
+      "metrics": {
+        "test_accuracy": 0.7225,
+        "val_accuracy": 0.7379,
+        "frozen_logreg_test_accuracy": 0.688
+      },
+      "base_model": "intfloat/multilingual-e5-small"
+    },
+    {
+      "name": "web/head",
+      "kind": "browser_logreg_head",
+      "artifact": "web/head.json",
+      "version": "117940d4675a",
+      "date": "2026-12-18T18:35:45Z",
+      "metrics": {
+        "temperature": 0.45
+      },
+      "base_model": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    },
+    {
+      "name": "web/head_bge_m3",
+      "kind": "browser_logreg_head",
+      "artifact": "web/head_bge_m3.json",
+      "version": "9ac6bb570962",
+      "date": "2026-12-18T18:35:45Z",
+      "metrics": {
+        "temperature": 0.5
+      },
+      "base_model": "BAAI/bge-m3",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    },
+    {
+      "name": "web/head_bge_m3_mlp",
+      "kind": "browser_logreg_head",
+      "artifact": "web/head_bge_m3_mlp.json",
+      "version": "14275da95849",
+      "date": "2026-12-18T18:35:45Z",
+      "metrics": {
+        "temperature": 0.65
+      },
+      "base_model": "BAAI/bge-m3",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    },
+    {
+      "name": "web/head_mlp",
+      "kind": "browser_logreg_head",
+      "artifact": "web/head_mlp.json",
+      "version": "7f51fe1ccce7",
+      "date": "2026-12-18T18:35:45Z",
+      "metrics": {
+        "temperature": 0.45
+      },
+      "base_model": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    },
+    {
+      "name": "web/head_tiny",
+      "kind": "browser_logreg_head",
+      "artifact": "web/head_tiny.json",
+      "version": "17cb39b7beb1",
+      "date": "2026-12-18T18:35:44Z",
+      "metrics": {
+        "temperature": 0.4
+      },
+      "base_model": "intfloat/multilingual-e5-small",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    },
+    {
+      "name": "web/head_tiny_mlp",
+      "kind": "browser_logreg_head",
+      "artifact": "web/head_tiny_mlp.json",
+      "version": "84ca169414d4",
+      "date": "2026-12-18T18:35:45Z",
+      "metrics": {
+        "temperature": 0.4
+      },
+      "base_model": "intfloat/multilingual-e5-small",
+      "classes": [
+        "норм",
+        "так себе",
+        "хуйня"
+      ]
+    }
+  ]
+}

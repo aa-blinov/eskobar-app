@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from browser_model import CLASSES, LogregHead
+from browser_model import CLASSES, LogregHead, MLPHead
 
 
 def _toy_data():
@@ -93,3 +93,93 @@ def test_logreg_head_applies_temperature():
     p_cold = head.predict_proba(X[0])
     # Higher temperature -> flatter distribution.
     assert p_hot.max() <= p_cold.max() + 1e-6
+
+
+def test_mlp_learns_separable_data():
+    X, y = _toy_data()
+    head = MLPHead(hidden=8, epochs=2000).fit(X, y)
+    pred = head.predict_proba(X).argmax(axis=1)
+    assert np.mean(pred == y) > 0.95
+
+
+def test_mlp_proba_sums_to_one_and_temperature_flattens():
+    X, y = _toy_data()
+    head = MLPHead(hidden=8, epochs=500).fit(X, y)
+    p = head.predict_proba(X[0])
+    assert abs(float(p.sum()) - 1.0) < 1e-5
+    head.T = 2.0
+    p_hot = head.predict_proba(X[0])
+    head.T = 1.0
+    p_cold = head.predict_proba(X[0])
+    assert p_hot.max() <= p_cold.max() + 1e-6
+
+
+def test_mlp_save_load_roundtrip(tmp_path):
+    X, y = _toy_data()
+    head = MLPHead(hidden=8, epochs=500).fit(X, y)
+    head.T = 0.7
+    path = tmp_path / "mlp.json"
+    head.save(path)
+    loaded = MLPHead.load(path)
+    assert np.allclose(loaded.predict_proba(X), head.predict_proba(X), atol=1e-5)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert payload["head_type"] == "mlp"
+    assert payload["classes"] == CLASSES
+    assert len(payload["W1"]) == X.shape[1]
+    assert len(payload["W1"][0]) == payload["hidden"]
+    assert len(payload["W2"]) == payload["hidden"]
+    assert len(payload["W2"][0]) == len(CLASSES)
+
+
+def test_mlp_early_stopping_restores_best_epoch():
+    X, y = _toy_data()
+    head = MLPHead(hidden=8, epochs=5000, lr=0.5)
+    head.fit(X, y, X, y, patience=50)
+    assert 1 <= head.best_epoch_ <= 5000
+
+
+def test_web_mlp_heads_are_valid_and_calibrated():
+    """The three shipped MLP heads must match model dims and carry temperature."""
+    from pathlib import Path
+    base = Path(__file__).parent.parent / "web"
+    expected = {"head_tiny_mlp.json": 384, "head_mlp.json": 768, "head_bge_m3_mlp.json": 1024}
+    for name, dim in expected.items():
+        payload = json.loads((base / name).read_text(encoding="utf-8"))
+        assert payload["head_type"] == "mlp", name
+        assert payload["classes"] == CLASSES, name
+        assert len(payload["W1"]) == dim, name
+        hidden = payload["hidden"]
+        assert len(payload["W1"][0]) == hidden, name
+        assert len(payload["W2"]) == hidden, name
+        assert len(payload["W2"][0]) == len(CLASSES), name
+        assert len(payload["b2"]) == len(CLASSES), name
+        T = payload.get("temperature")
+        assert T is not None and 0.1 < T <= 5.0, f"{name} bad temperature {T}"
+        flat = ([v for row in payload["W1"] for v in row] + payload["b1"]
+                + [v for row in payload["W2"] for v in row] + payload["b2"])
+        assert all(np.isfinite(v) for v in flat), name
+
+
+def test_browser_head_artifacts_stay_in_sync():
+    """Regression: browser_head.json/.npz must match the calibrated web/head.json.
+
+    Historically the npz was left over from a different model (384-d, no
+    temperature) while the json was re-synced — LogregHead.load() then
+    served a stale head. train_all.py now syncs both AFTER calibration.
+    """
+    from pathlib import Path
+    base = Path(__file__).parent.parent
+    web = json.loads((base / "web" / "head.json").read_text(encoding="utf-8"))
+    local = json.loads((base / "browser_head.json").read_text(encoding="utf-8"))
+    assert local["model"] == web["model"]
+    assert len(local["W"]) == len(web["W"])
+    assert local.get("temperature") == web.get("temperature")
+    data = np.load(base / "browser_head.npz")
+    assert data["W"].shape == (len(web["W"]), len(CLASSES))
+    assert np.allclose(data["W"], np.array(web["W"], dtype=np.float32))
+    assert abs(float(data["T"]) - float(web["temperature"])) < 1e-5
+    # LogregHead.load() must serve the same head (json-preferred).
+    from browser_model import LogregHead
+    head = LogregHead.load()
+    assert head.W.shape == (len(web["W"]), len(CLASSES))
+    assert abs(head.T - float(web["temperature"])) < 1e-5

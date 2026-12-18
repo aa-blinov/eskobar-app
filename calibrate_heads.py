@@ -19,9 +19,12 @@ import numpy as np
 BASE_DIR = Path(__file__).parent
 
 MODELS = {
-    "tiny": ("intfloat/multilingual-e5-small", "query: ", "web/head_tiny.json"),
-    "lite": ("sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "", "web/head.json"),
-    "full": ("BAAI/bge-m3", "", "web/head_bge_m3.json"),
+    "tiny": ("intfloat/multilingual-e5-small", "query: ", "web/head_tiny.json", False),
+    "lite": ("sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "", "web/head.json", False),
+    "full": ("BAAI/bge-m3", "", "web/head_bge_m3.json", False),
+    "tiny-mlp": ("intfloat/multilingual-e5-small", "query: ", "web/head_tiny_mlp.json", True),
+    "lite-mlp": ("sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "", "web/head_mlp.json", True),
+    "full-mlp": ("BAAI/bge-m3", "", "web/head_bge_m3_mlp.json", True),
 }
 CLASSES = ["норм", "так себе", "хуйня"]
 
@@ -46,7 +49,10 @@ def main() -> None:
     y = np.array([CLASSES.index(d["label"]) for d in val])
     print(f"Calibration on {len(val)} validation examples\n")
 
-    for key, (model_name, prefix, head_rel) in MODELS.items():
+    for key, (model_name, prefix, head_rel, is_mlp) in MODELS.items():
+        if not (BASE_DIR / head_rel).exists():
+            print(f"{key:9} SKIPPED (no {head_rel}; run train_mlp_heads.py)")
+            continue
         os.environ["ESCOBAR_BROWSER_MODEL"] = model_name
         os.environ["ESCOBAR_PREFIX"] = prefix
         # browser_model читает env на импорте; перезагружаем модуль.
@@ -57,9 +63,16 @@ def main() -> None:
         X = browser_model.embed(texts)
         head_path = BASE_DIR / head_rel
         head = json.loads(head_path.read_text(encoding="utf-8"))
-        W = np.array(head["W"], dtype=np.float32)
-        b = np.array(head["b"], dtype=np.float32)
-        logits = X @ W + b
+        if is_mlp:
+            W1 = np.array(head["W1"], dtype=np.float32)
+            b1 = np.array(head["b1"], dtype=np.float32)
+            W2 = np.array(head["W2"], dtype=np.float32)
+            b2 = np.array(head["b2"], dtype=np.float32)
+            logits = np.maximum(X @ W1 + b1, 0) @ W2 + b2
+        else:
+            W = np.array(head["W"], dtype=np.float32)
+            b = np.array(head["b"], dtype=np.float32)
+            logits = X @ W + b
 
         best_T, best_nll = 1.0, nll(logits, y, 1.0)
         for T in np.concatenate([np.arange(0.3, 1.0, 0.05), np.arange(1.0, 5.01, 0.1)]):

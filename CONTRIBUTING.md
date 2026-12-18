@@ -75,3 +75,29 @@ backend and browser-head retraining; the test suite runs without it.
 4. Retrain: `python train_bge_head.py` (server) and
    `python eval_browser.py --final` per browser model (see AGENTS.md).
 5. `python -m pytest tests/ -q` and `python eval_bge.py` must stay green.
+
+## DVC / pipeline / registry
+
+The training pipeline is declared in `dvc.yaml` (mirrors `train_all.py`),
+parameters live in `params.yaml`, and model artifacts are listed in
+`models/registry.json`. Full details: [docs/dvc.md](docs/dvc.md).
+
+```bash
+dvc status                     # what would re-run and why (no execution)
+dvc repro                      # run the full pipeline (same scope as train_all.py)
+python scripts/register_model.py   # refresh models/registry.json after retraining
+```
+
+Commit `dvc.yaml`, `params.yaml`, `dvc.lock` and `models/registry.json`
+together with the retrained artifacts. The DVC remote (`localstore`) points
+outside the repo; override it per machine with
+`dvc remote modify --local localstore url <path>`.
+
+Training in CI is manual-only (`.github/workflows/pipeline.yml`,
+`workflow_dispatch`) — it downloads three encoders and retrains everything,
+too heavy for a per-push trigger. It uploads `web/` as the `web-build`
+artifact.
+
+Publishing to GitHub Pages is a separate manual step: put the contents of
+`web/` at the root of the `gh-pages` branch and push (see docs/dvc.md for the
+exact commands). The demo lives at https://aa-blinov.github.io/eskobar-app/.

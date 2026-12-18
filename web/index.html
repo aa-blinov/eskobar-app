@@ -49,6 +49,12 @@
   .model-name { font-weight: 800; font-size: .85rem; }
   .model-meta { font-size: .7rem; color: var(--dim); font-weight: 600; }
   .model-btn.active .model-meta { color: var(--ink); }
+  .head-btn {
+    border: 2px solid var(--ink); background: var(--panel); color: var(--ink);
+    padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+    font: inherit; font-size: .75rem; font-weight: 700;
+  }
+  .head-btn.active { background: var(--yellow); }
   .panel {
     background: var(--panel); border: var(--border); box-shadow: var(--shadow);
     padding: 24px; margin-bottom: 28px;
@@ -183,6 +189,9 @@
       <button class="model-btn" data-model="tiny"><span class="model-name"></span><span class="model-meta"></span></button>
       <button class="model-btn" data-model="lite"><span class="model-name"></span><span class="model-meta"></span></button>
       <button class="model-btn" data-model="full"><span class="model-name"></span><span class="model-meta"></span></button>
+      <span id="headLabel"></span>
+      <button class="head-btn" data-head="logreg">Logreg</button>
+      <button class="head-btn" data-head="mlp">MLP</button>
     </div>
   </header>
 
@@ -223,9 +232,9 @@ import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transfo
 env.allowLocalModels = false;
 
 const MODELS = {
-  tiny: { id: 'Xenova/multilingual-e5-small', head: 'head_tiny.json', pooling: 'mean', prefix: 'query: ', size: '~118 MB', acc: '68.8%' },
-  lite: { id: 'Xenova/paraphrase-multilingual-mpnet-base-v2', head: 'head.json', pooling: 'mean', size: '~280 MB', acc: '72.3%' },
-  full: { id: 'Xenova/bge-m3', head: 'head_bge_m3.json', pooling: 'cls', size: '~570 MB', acc: '80.3%' },
+  tiny: { id: 'Xenova/multilingual-e5-small', head: 'head_tiny.json', headMlp: 'head_tiny_mlp.json', pooling: 'mean', prefix: 'query: ', size: '~118 MB', acc: '68.8%', accMlp: '68.2%' },
+  lite: { id: 'Xenova/paraphrase-multilingual-mpnet-base-v2', head: 'head.json', headMlp: 'head_mlp.json', pooling: 'mean', size: '~280 MB', acc: '72.3%', accMlp: '72.8%' },
+  full: { id: 'Xenova/bge-m3', head: 'head_bge_m3.json', headMlp: 'head_bge_m3_mlp.json', pooling: 'cls', size: '~570 MB', acc: '80.3%', accMlp: '81.5%' },
 };
 const CLASS_KEYS = ['norm', 'meh', 'crap']; // индексы совпадают с browser_head.json
 
@@ -240,6 +249,7 @@ const I18N = {
     statusClassifying: 'Считаю эмбеддинги прямо в вашем браузере…',
     modelProgress: 'Загрузка модели',
     modelLabel: 'Модель:',
+    headLabel: 'Голова:',
     modelTiny: 'Крошечная',
     modelLite: 'Лёгкая',
     modelFull: 'Полная',
@@ -281,6 +291,7 @@ const I18N = {
     statusClassifying: 'Computing embeddings right in your browser…',
     modelProgress: 'Loading model',
     modelLabel: 'Model:',
+    headLabel: 'Head:',
     modelTiny: 'Tiny',
     modelLite: 'Lite',
     modelFull: 'Full',
@@ -316,6 +327,7 @@ const I18N = {
 let lang = localStorage.getItem('eskobar-lang')
   || (navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en');
 let modelKey = localStorage.getItem('eskobar-model') || 'lite';
+let headType = localStorage.getItem('eskobar-head') || 'logreg';
 let T = I18N[lang];
 const modelCache = {}; // modelKey -> { extractorPromise, headPromise }
 
@@ -347,12 +359,16 @@ function applyLang() {
     b.classList.toggle('active', b.dataset.lang === lang));
   document.querySelectorAll('.model-btn').forEach(b => {
     const m = MODELS[b.dataset.model];
+    const acc = headType === 'mlp' ? m.accMlp : m.acc;
     b.classList.toggle('active', b.dataset.model === modelKey);
-    b.title = m.size + ' · ' + T.modelProgress + ' ' + m.acc;
+    b.title = m.size + ' · ' + T.modelProgress + ' ' + acc;
     b.querySelector('.model-name').textContent =
       { tiny: T.modelTiny, lite: T.modelLite, full: T.modelFull }[b.dataset.model];
-    b.querySelector('.model-meta').textContent = m.size + ' · ' + m.acc;
+    b.querySelector('.model-meta').textContent = m.size + ' · ' + acc;
   });
+  document.getElementById('headLabel').textContent = T.headLabel;
+  document.querySelectorAll('.head-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.head === headType));
   optionsEl.querySelectorAll('input').forEach((inp, i) => {
     inp.placeholder = T.optionPh + ' ' + (i + 1);
   });
@@ -369,6 +385,13 @@ document.querySelectorAll('.model-btn').forEach(b => {
   b.addEventListener('click', () => {
     modelKey = b.dataset.model;
     localStorage.setItem('eskobar-model', modelKey);
+    applyLang();
+  });
+});
+document.querySelectorAll('.head-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    headType = b.dataset.head;
+    localStorage.setItem('eskobar-head', headType);
     applyLang();
   });
 });
@@ -435,9 +458,12 @@ function getExtractor() {
 }
 
 function getHead() {
-  const cache = getModelCache();
+  const key = modelKey + '|' + headType;
+  if (!modelCache[key]) modelCache[key] = {};
+  const cache = modelCache[key];
   if (!cache.headPromise) {
-    cache.headPromise = fetch(MODELS[modelKey].head).then(r => r.json());
+    const rel = headType === 'mlp' ? MODELS[modelKey].headMlp : MODELS[modelKey].head;
+    cache.headPromise = fetch(rel).then(r => r.json());
   }
   return cache.headPromise;
 }
@@ -457,15 +483,31 @@ async function embedTexts(texts) {
 }
 
 function classifyWithHead(embeddings, head) {
-  const { W, b } = head; // W: [dim][3], b: [3]
   const T = head.temperature || 1; // temperature scaling (calibrate_heads.py)
+  const isMlp = head.head_type === 'mlp';
   return embeddings.map(x => {
-    const logits = [0, 1, 2].map(c => {
-      let s = b[c];
-      for (let i = 0; i < x.length; i++) s += x[i] * W[i][c];
-      return s / T;
-    });
-    return softmax(logits);
+    let logits;
+    if (isMlp) {
+      // hidden = relu(x @ W1 + b1); logits = hidden @ W2 + b2
+      const hidden = head.b1.map((bj, j) => {
+        let s = bj;
+        for (let i = 0; i < x.length; i++) s += x[i] * head.W1[i][j];
+        return Math.max(0, s);
+      });
+      logits = head.b2.map((bc, c) => {
+        let s = bc;
+        for (let j = 0; j < hidden.length; j++) s += hidden[j] * head.W2[j][c];
+        return s;
+      });
+    } else {
+      const { W, b } = head; // W: [dim][3], b: [3]
+      logits = [0, 1, 2].map(c => {
+        let s = b[c];
+        for (let i = 0; i < x.length; i++) s += x[i] * W[i][c];
+        return s;
+      });
+    }
+    return softmax(logits.map(z => z / T));
   });
 }
 

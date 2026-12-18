@@ -49,14 +49,25 @@ Three inference backends, selectable at runtime:
 | --- | --- | --- | --- |
 | BGE-m3 + logreg | local server (CPU/GPU) | 1.4 GB | 81.5% |
 | BGE-m3 + logreg | **in the browser** (ONNX int8) | ~570 MB | 80.3% |
+| BGE-m3 + MLP | **in the browser** (ONNX int8) | ~570 MB | 81.5% |
 | Multilingual mpnet + logreg | **in the browser** (ONNX int8) | ~280 MB | 72.3% |
+| Multilingual mpnet + MLP | **in the browser** (ONNX int8) | ~280 MB | 72.8% |
 | Multilingual e5-small + logreg | **in the browser** (ONNX int8) | ~118 MB | 68.8% |
+| Multilingual e5-small + MLP | **in the browser** (ONNX int8) | ~118 MB | 68.2% |
 | Naive Bayes (word/char n-grams) | anywhere, zero dependencies | — | 63.0% |
 
 The browser build runs fully client-side: embeddings are computed on the
 device, the text never leaves it. The classification head is a small softmax
-regression; JS inference was verified to match the Python reference
-(fp32: to 0.1%, int8 ONNX: within ~1–2 percentage points).
+regression or a one-hidden-layer MLP (selectable in the UI); both are
+temperature-calibrated on a held-out split. JS inference was verified to
+match the Python reference (fp32: to 0.1%, int8 ONNX: within ~1–2 percentage
+points).
+
+Fine-tuning the whole e5-small encoder end-to-end (`finetune_encoder.py`)
+reaches **72.3%** honest test accuracy vs 68.8% for the frozen logreg head
+on the same split — see `docs/finetune.md`. The fine-tuned weights are a
+Python-side artifact for now (browser integration needs a
+transformers.js-format export).
 
 | Browser build, initial state | Server build with results |
 | --- | --- |
@@ -75,6 +86,10 @@ python eval_bge.py        # BGE-m3 vs NB on the same split
 python eval_browser.py    # browser model on the same split (ESCOBAR_BROWSER_MODEL)
 python train_bge_head.py  # retrain the server BGE head after new labels
 python eval_browser.py --final  # retrain the browser head, writes web/head*.json
+python train_mlp_heads.py # MLP heads for all three browser models (web/head*_mlp.json)
+python calibrate_heads.py # temperature scaling for all six heads
+python finetune_encoder.py --epochs 20 --onnx  # end-to-end encoder fine-tune (models/e5-small-ft/)
+python train_all.py       # everything above in one command
 python evaluate_dataset.py      # dataset quality: duplicates, label noise, leakage, diversity
 python generate_data.py 0 # rebuild train_data.json from hand-labeled data
 ```

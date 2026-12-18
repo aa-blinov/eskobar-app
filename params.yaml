@@ -1,0 +1,57 @@
+# Canonical parameters for the eskobar-app training pipeline (dvc.yaml).
+#
+# dvc.yaml references these values via ${...} wherever the underlying script
+# actually accepts them (CLI argument or env var); DVC tracks such references
+# automatically. Values that the scripts currently HARDCODE are collected here
+# as the single reference point — each carries a comment naming the file that
+# hardcodes it. Changing a hardcoded value here alone does NOT change script
+# behaviour until the script is wired to read params.yaml (future work, see
+# docs/dvc.md).
+
+split:
+  # Honest eval split shared by eval.py / eval_bge.py / eval_browser.py /
+  # calibrate_heads.py. Hardcoded in eval_browser.py (TEST_RATIO = 0.25,
+  # VAL_RATIO = 0.20, stratified_split seeds 42/43) and calibrate_heads.py
+  # (main(): 0.25 / seed 42, 0.20 / seed 43). Reference only.
+  test_ratio: 0.25
+  test_seed: 42
+  val_ratio: 0.20
+  val_seed: 43
+
+generate:
+  # argv[1] of generate_data.py — consumed via ${generate.synthetic_count}.
+  # 0 matches train_all.py (`generate_data.py 0`): manual_seed.json +
+  # living_data.json only, no synthetic examples. The RNG seed (42) is
+  # hardcoded in generate_data.py (random.Random(42)). Reference only.
+  synthetic_count: 0
+  seed: 42
+
+logreg:
+  # LogregHead defaults in browser_model.py: lr=1.0, epochs=2000, l2=1e-3,
+  # weight-init rng seed 42. Hardcoded. Reference only.
+  lr: 1.0
+  epochs: 2000
+  l2: 0.001
+  seed: 42
+
+bge_head:
+  # train_bge_head.py: BgeClassifier(mode="logreg", epochs=2000, lr=1.0).
+  # Hardcoded. Reference only.
+  lr: 1.0
+  epochs: 2000
+
+browser:
+  # Consumed via ${...} in dvc.yaml: exported as ESCOBAR_BROWSER_MODEL /
+  # ESCOBAR_PREFIX for eval_browser.py, and used as head artifact paths.
+  # Mirrors BROWSER_MODELS in train_all.py and MODELS in calibrate_heads.py.
+  # WARNING: calibrate_heads.py hardcodes the web/head*.json paths, so if you
+  # change a *_head value here you must update calibrate_heads.py to match.
+  mpnet_model: sentence-transformers/paraphrase-multilingual-mpnet-base-v2
+  mpnet_prefix: ""
+  mpnet_head: web/head.json
+  bge_m3_model: BAAI/bge-m3
+  bge_m3_prefix: ""
+  bge_m3_head: web/head_bge_m3.json
+  e5_small_model: intfloat/multilingual-e5-small
+  e5_small_prefix: "query: "
+  e5_small_head: web/head_tiny.json

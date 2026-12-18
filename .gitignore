@@ -6,3 +6,16 @@ __pycache__/
 .DS_Store
 embeddings_cache.npz
 embeddings_*.npz
+
+# Fine-tuned encoder weights are large (hundreds of MB); git keeps only
+# metrics and small configs. Rebuild with: python finetune_encoder.py
+models/*/*
+!models/*/metrics.json
+!models/*/config.json
+!models/*/tokenizer_config.json
+
+# Raw sarcasm dataset: source repo has no LICENSE (see docs/sarcasm-report.md);
+# do not republish it. Rebuild via data_raw_sarcasm/build_eval_set.py.
+data_raw_sarcasm/Sarcasm_Headlines_Dataset.json
+data_raw_sarcasm/*.txt
+data_raw_sarcasm/*results*.json

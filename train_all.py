@@ -43,10 +43,19 @@ def main():
                 env={"ESCOBAR_BROWSER_MODEL": model, "ESCOBAR_PREFIX": prefix})
             # eval_browser пишет browser_head.json; раскладываем по именам.
             os.replace(os.path.join(BASE, "browser_head.json"), os.path.join(BASE, head_rel))
-        # browser_head.json держим в sync с lite-головой (дефолт).
+        run([sys.executable, "train_mlp_heads.py"])
+        run([sys.executable, "calibrate_heads.py"])
+        # browser_head.json/.npz держим в sync с ОТКАЛИБРОВАННОЙ lite-головой
+        # (дефолт). Порядок важен: синхронизация после calibrate_heads.py,
+        # иначе в browser_head.json останется старая температура.
         run([sys.executable, "-c",
              "import shutil; shutil.copyfile('web/head.json', 'browser_head.json')"])
-        run([sys.executable, "calibrate_heads.py"])
+        run([sys.executable, "-c",
+             "import json, numpy as np; "
+             "p = json.load(open('browser_head.json', encoding='utf-8')); "
+             "np.savez('browser_head.npz', W=np.array(p['W'], dtype=np.float32), "
+             "b=np.array(p['b'], dtype=np.float32), "
+             "T=np.float32(p.get('temperature', 1.0)))"])
     run([sys.executable, "-m", "pytest", "tests/", "-q"])
     print("\nDone. Copy web/ to gh-pages to publish (see CONTRIBUTING.md).")
 
