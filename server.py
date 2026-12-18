@@ -105,6 +105,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             self._send(200, INDEX_HTML.read_bytes(), "text/html; charset=utf-8")
             return
+        if self.path == "/api/model":
+            _, name = get_model()
+            self._send(200, json.dumps({"model": name}).encode(),
+                       "application/json; charset=utf-8")
+            return
         rel = self.path.lstrip("/")
         target = (BASE_DIR / rel).resolve()
         if rel.startswith("assets/") and target.is_file() and str(target).startswith(str(BASE_DIR.resolve())):

@@ -283,7 +283,7 @@
     <h1>Теорема <span class="hl">Эскобара</span></h1>
     <p class="subtitle">«Шо то хуйня, шо это хуйня» — классификатор безальтернативного выбора</p>
     <br>
-    <span class="ml-badge" id="mlBadge">ML: загрузка модели…</span>
+    <span class="ml-badge" id="mlBadge">ML: …</span>
   </header>
 
   <section class="panel">
@@ -381,13 +381,24 @@
     }
   }
 
-  function render(data) {
-    const badgeNames = {
-      'bge-logreg': 'ML: deepvk/USER-bge-m3 + logreg · honest test 85.6%',
-      'naive-bayes': 'ML: Naive Bayes · word+char n-grams · онлайн-дообучение'
-    };
+  const BADGE_NAMES = {
+    'bge-logreg': 'ML: deepvk/USER-bge-m3 + logreg · honest test 85.6%',
+    'naive-bayes': 'ML: Naive Bayes · word+char n-grams · онлайн-дообучение'
+  };
+
+  function updateBadge(modelName) {
     document.getElementById('mlBadge').textContent =
-      badgeNames[data.model] || ('ML: ' + data.model);
+      BADGE_NAMES[modelName] || ('ML: ' + modelName);
+  }
+
+  // При открытии страницы сразу показываем активную модель
+  fetch('/api/model')
+    .then(r => r.json())
+    .then(d => updateBadge(d.model))
+    .catch(() => { document.getElementById('mlBadge').textContent = 'ML: недоступен'; });
+
+  function render(data) {
+    updateBadge(data.model);
 
     resultsEl.style.display = 'block';
     resultsEl.innerHTML = '';
