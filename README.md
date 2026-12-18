@@ -1,106 +1,77 @@
-# Теорема Эскобара — ML-классификатор
+# Escobar Theorem
 
-«Шо то хуйня, шо это хуйня». Классификатор безальтернативного выбора: когда все
-варианты плохи, правильный ответ — добавить третий, **Эскобар**.
+A machine-learning classifier for no-win choices. When every option is bad,
+the correct answer is a third one: **Escobar**. Built as a joke on top of a
+real NLP pipeline: multilingual embeddings plus a softmax head, with an
+honest evaluation harness.
 
-Две модели на выбор:
-- **BGE (по умолчанию в веб-UI):** эмбеддинги `deepvk/USER-bge-m3` (XLM-RoBERTa,
-  sentence-transformers) + logreg-голова на numpy. Честный test **79.0%** (162 фразы).
-- **Naive Bayes:** word/char n-grams на pure Python, без зависимостей. Test 61.7%.
-  Используется как fallback, если torch/sentence-transformers не установлены.
+Live demo (runs fully in your browser, no server): GitHub Pages.
 
-## Быстрый старт
+## Quick start
+
+### Install
+
+The browser demo needs nothing — open the Pages URL and the model loads
+into your browser (~100 MB the first time, cached afterwards).
+
+For the local server and CLI, Python 3.11+ is required:
 
 ```bash
-python server.py          # веб-UI на http://127.0.0.1:8777
+git clone https://github.com/aa-blinov/eskobar-app.git
+cd eskobar-app
+python server.py          # web UI on http://127.0.0.1:8777
+python eskobar.py "option A" "option B"
 ```
 
-Шрифты для UI лежат в `assets/fonts/` (Unbounded + Golos Text, OFL, kirillic + latin).
-
-## BGE-модель (deepvk/USER-bge-m3)
+Optional, for the large server-side model (best quality):
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install sentence-transformers
-python train_bge_head.py    # обучить голову на living-данных (первый раз скачает энкодер ~1.4 ГБ)
-python eval_bge.py          # сравнение NB vs BGE на одном holdout
 ```
 
-- `bge_model.py` — frozen эмбеддинги + logreg/kNN голова, кэш эмбеддингов
-- `bge_head.npz` — обученная logreg-голова (12 КБ, в репозитории)
-- `train_bge_head.py` — переобучение головы после новой разметки
-- Сервер выбирает BGE автоматически, если установлены зависимости и есть голова;
-  иначе fallback на Naive Bayes. CLI: `python eskobar.py --bge A B`
-- Честное сравнение на одном живом holdout (162 фразы): **BGE-logreg 79.0%**,
-  BGE-kNN 69.1%, NB 61.7%. Слепое пятно BGE — сарказм без контекста.
+## What it does
 
-## CLI
+You pass two or more options. The classifier scores each on three classes
+(`fine` / `meh` / `crap`, labelled in Russian in the UI) and returns a verdict:
+
+- all options are crap → the Escobar theorem applies, add a third option;
+- at least one is fine → picks the least crap;
+- otherwise → recommends adding an "ESCOBAR" option.
+
+Three inference backends, selectable at runtime:
+
+| Backend | Where | Honest test accuracy |
+| --- | --- | --- |
+| BGE-m3 + logreg | local server (GPU/CPU) | 79.0% |
+| Multilingual mpnet + logreg | **in the browser** (ONNX int8, transformers.js) | 69.8% |
+| Naive Bayes (word/char n-grams) | anywhere, zero dependencies | 61.7% |
+
+The browser build runs fully client-side: embeddings are computed on the
+device, the text never leaves it. The classification head is a 12 KB softmax
+regression, verified to match the Python reference to 0.1%.
+
+## Development
 
 ```bash
-python eskobar.py "вариант A" "вариант B"       # классифицировать
-python eskobar.py                                # интерактивный режим
-python eskobar.py --train                        # переобучить NB-модель с нуля
-python eskobar.py --teach "текст" хуйня          # онлайн-дообучение NB
-python eskobar.py --bge A B                      # BGE-модель (deepvk/USER-bge-m3)
-python eskobar.py --legacy A B                   # старая эвристика без ML
+python eval.py            # honest eval of Naive Bayes (train/val/test split)
+python eval_bge.py        # BGE-m3 vs NB on the same split
+python eval_browser.py    # browser model (MiniLM/mpnet) on the same split
+python train_bge_head.py  # retrain the server BGE head after new labels
+python generate_data.py 0 # rebuild train_data.json from hand-labeled data
 ```
 
-Код выхода: `0` — выбор сделан, `1` — сработала теорема Эскобара, `2` — ошибка.
+Datasets: `manual_seed.json` (87 seed examples) + `living_data.json` (556
+hand-labeled examples across the software development lifecycle, with
+contrast pairs). 643 examples total, balanced across the three classes.
+Add new labels with `python add_living.py batch.json`.
 
-## Веб-API
+Evaluation methodology: stratified train/validation/test split of the
+hand-labeled data only; hyperparameters are tuned on validation; the test
+set is opened once. Synthetic data is excluded from test — an early
+synthetic holdout showed a fictitious 96.8% and was discarded.
 
-| Endpoint | Тело | Ответ |
-|----------|------|-------|
-| `POST /api/classify` | `{"options": ["...", "..."]}` | метки + вероятности по классам + вердикт |
-| `POST /api/feedback` | `{"option": "...", "label": "норм\|так себе\|хуйня"}` | дообучение + сохранение модели |
+## License
 
-Сервер следит за `mtime` модели и подхватывает дообучение из CLI без перезапуска.
-
-## Данные и метрики
-
-- `manual_seed.json` — 87 ручных примеров (ядро)
-- `living_data.json` — 556 живых примеров по ситуациям разработки: кодинг,
-  ревью, тесты/CI, деплой, инциденты, планирование, стек, документация,
-  карьера, коммуникации, легаси, пет-проекты, обучение. С контрастными парами
-  (одинаковая ситуация → разный исход → разная метка), сарказмом и
-  пограничными кейсами. Итого 643 размеченных вручную примера,
-  баланс 222/206/215.
-- `generate_data.py` — генератор синтетики (шаблоны × слоты, сид 42).
-  **Вывод эксперимента: синтетика вредит обобщению на живой язык** —
-  валидация выбрала `synth_ratio=0`. Production-модель обучена только на живых
-  данных: `python generate_data.py 0 && python eskobar.py --train`
-- `eval.py` — честная оценка: стратифицированный split живых данных на
-  train/validation/test, подбор гиперпараметров на validation, тест открывается
-  один раз. Синтетика в тест не попадает.
-- `train_data.json` — датасет для `--train` (сейчас: 643 живых примера)
-- `model.json` — production NB-модель (9528 признаков)
-- `bge_head.npz` — production BGE-голова
-
-**Честная метрика на живом holdout (162 фразы): BGE-logreg 79.0%**, BGE-kNN 69.1%,
-NB 61.7%. На первом маленьком тесте (90 фраз) BGE показывал 85.6% — с ростом
-датасета тест стал разнообразнее и сложнее, оценка приземлилась. Это честная
-цена репрезентативности. Граница «норм»/"так себе" размыта даже для человека;
-сарказм без контекста — слепое пятно обеих моделей.
-
-## Структура
-
-```
-eskobar.py        CLI + вердикты (NB по умолчанию, --bge для BGE)
-generate_data.py  генератор синтетических кейсов (опция, не для production)
-eval.py           честная оценка NB: train/val/test на живых данных
-eval_bge.py       сравнение NB vs BGE-logreg vs BGE-kNN на одном сплите
-model.py          Naive Bayes: fit / partial_fit / predict_proba / save / load
-bge_model.py      BGE эмбеддинги + logreg/kNN голова + кэш эмбеддингов
-train_bge_head.py переобучение BGE-головы на живых данных
-server.py         HTTP-сервер (stdlib) + JSON API + раздача статики
-index.html        UI в стиле необрутализма
-manual_seed.json  ядро ручной разметки (87)
-living_data.json  живые примеры (275): домены, стили, сарказм
-bge_head.npz      обученная BGE logreg-голова
-assets/fonts/     self-hosted шрифты + fonts.css
-```
-
-## Лицензия
-
-Код — WTFPL. Шрифты — SIL Open Font License (Unbounded, Golos Text).
-Мем про Эскобара принадлежит интернету.
+Code: WTFPL. Fonts (Unbounded, Golos Text): SIL Open Font License.
+See [LICENSE](LICENSE). The Escobar meme belongs to the internet.
