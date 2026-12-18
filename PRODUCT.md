@@ -41,8 +41,8 @@ English UI; local CLI; three inference backends; online head retraining from
 new labels.
 
 Constraints: no sarcasm understanding without context; the fine/meh boundary
-is blurry even for humans; the browser model is ~9 points below the server
-model; first browser load downloads ~100 MB; server build is not hardened
+is blurry even for humans; the browser full model is ~1 point below the server
+model; lite/tiny are lower by design; first browser load downloads ~100 MB; server build is not hardened
 for public production (no auth, no rate limiting).
 
 ## Brand Commitments
@@ -53,8 +53,8 @@ stayed in the Russian UI by the owner's explicit decision.
 
 ## Evidence on Hand
 
-Measured: BGE-m3+logreg 79.0%, browser mpnet+logreg 69.8%, NB 61.7% — all on
-the same 162-phrase living holdout. JS inference matches Python to 0.1% on
+Measured: server BGE-m3+logreg 81.5%, browser bge-m3 80.3%, browser mpnet 72.3%,
+browser e5-small 68.8%, NB 63.0% — all on the same 173-phrase living holdout. JS inference matches Python to 0.1% on
 four probe phrases. Claimed but not measured: nothing. No users, no
 testimonials, no uptime numbers exist.
 

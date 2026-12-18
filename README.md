@@ -47,11 +47,11 @@ Three inference backends, selectable at runtime:
 
 | Backend | Where | Download | Honest test accuracy |
 | --- | --- | --- | --- |
-| BGE-m3 + logreg | local server (CPU/GPU) | 1.4 GB | 79.0% |
-| BGE-m3 + logreg | **in the browser** (ONNX int8) | ~570 MB | 79.0% |
-| Multilingual mpnet + logreg | **in the browser** (ONNX int8) | ~280 MB | 69.8% |
-| Multilingual e5-small + logreg | **in the browser** (ONNX int8) | ~118 MB | 66.0% |
-| Naive Bayes (word/char n-grams) | anywhere, zero dependencies | — | 61.7% |
+| BGE-m3 + logreg | local server (CPU/GPU) | 1.4 GB | 81.5% |
+| BGE-m3 + logreg | **in the browser** (ONNX int8) | ~570 MB | 80.3% |
+| Multilingual mpnet + logreg | **in the browser** (ONNX int8) | ~280 MB | 72.3% |
+| Multilingual e5-small + logreg | **in the browser** (ONNX int8) | ~118 MB | 68.8% |
+| Naive Bayes (word/char n-grams) | anywhere, zero dependencies | — | 63.0% |
 
 The browser build runs fully client-side: embeddings are computed on the
 device, the text never leaves it. The classification head is a small softmax
@@ -79,10 +79,12 @@ python evaluate_dataset.py      # dataset quality: duplicates, label noise, leak
 python generate_data.py 0 # rebuild train_data.json from hand-labeled data
 ```
 
-Datasets: `manual_seed.json` (87 seed examples) + `living_data.json` (556
+Datasets: `manual_seed.json` (85 seed examples) + `living_data.json` (606
 hand-labeled examples across the software development lifecycle, with
-contrast pairs). 643 examples total, balanced across the three classes.
-Add new labels with `python add_living.py batch.json`.
+contrast pairs). 691 examples total, balanced across the three classes.
+Add new labels with `python add_living.py batch.json`. Dataset quality is
+checked by `python evaluate_dataset.py` (report: docs/dataset-report.md):
+zero accidental label noise, zero same-label train/test leakage.
 
 Evaluation methodology: stratified train/validation/test split of the
 hand-labeled data only; hyperparameters are tuned on validation; the test
