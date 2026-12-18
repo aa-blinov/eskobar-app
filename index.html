@@ -497,6 +497,12 @@ goBtn.addEventListener('click', classify);
 applyLang();
 addOption(lang === 'ru' ? 'legacy monolith на костылях' : 'legacy monolith full of duct tape');
 addOption(lang === 'ru' ? 'переписать всё на микросервисы' : 'rewrite everything as microservices');
+
+// Demo mode: ?demo=1 runs classification on the sample options automatically.
+// Useful for shareable demo links and for screenshot automation.
+if (new URLSearchParams(location.search).get('demo') === '1') {
+  classify();
+}
 </script>
 </body>
 </html>
