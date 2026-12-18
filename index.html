@@ -283,7 +283,7 @@
     <h1>Теорема <span class="hl">Эскобара</span></h1>
     <p class="subtitle">«Шо то хуйня, шо это хуйня» — классификатор безальтернативного выбора</p>
     <br>
-    <span class="ml-badge">ML: Naive Bayes · word+char n-grams · онлайн-дообучение</span>
+    <span class="ml-badge" id="mlBadge">ML: загрузка модели…</span>
   </header>
 
   <section class="panel">
@@ -382,6 +382,13 @@
   }
 
   function render(data) {
+    const badgeNames = {
+      'bge-logreg': 'ML: deepvk/USER-bge-m3 + logreg · honest test 85.6%',
+      'naive-bayes': 'ML: Naive Bayes · word+char n-grams · онлайн-дообучение'
+    };
+    document.getElementById('mlBadge').textContent =
+      badgeNames[data.model] || ('ML: ' + data.model);
+
     resultsEl.style.display = 'block';
     resultsEl.innerHTML = '';
     data.results.forEach(r => {

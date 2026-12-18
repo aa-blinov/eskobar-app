@@ -11,6 +11,7 @@
     python eskobar.py                    # интерактивный режим
     python eskobar.py --train            # переобучить модель с нуля
     python eskobar.py --teach "текст" норм|так себе|хуйня   # дообучить
+    python eskobar.py --bge A B          # BGE-модель (deepvk/USER-bge-m3 + logreg)
     python eskobar.py --legacy A B       # старая эвристика без ML
     python eskobar.py --help
 
@@ -38,6 +39,8 @@ VERDICTS_ESCOBAR = [
 ]
 
 _model: NaiveBayesClassifier | None = None
+_bge_model = None
+_use_bge = False
 
 
 def get_model() -> NaiveBayesClassifier:
@@ -47,9 +50,20 @@ def get_model() -> NaiveBayesClassifier:
     return _model
 
 
+def get_bge_model():
+    """BGE-голова (deepvk/USER-bge-m3 + logreg), ленивая загрузка."""
+    global _bge_model
+    if _bge_model is None:
+        from bge_model import BgeClassifier
+        _bge_model = BgeClassifier.load_head(BASE_DIR / "bge_head.npz")
+    return _bge_model
+
+
 # ---------- ML-классификатор (основной) ----------
 
 def ml_proba(text: str) -> dict:
+    if _use_bge:
+        return get_bge_model().predict_proba(text)
     return get_model().predict_proba(text)
 
 
@@ -107,7 +121,13 @@ def verdict(options: list[str], legacy: bool = False) -> int:
     label_fn = legacy_classify if legacy else ml_label
 
     print("=" * 60)
-    print("  КЛАССИФИКАТОР ТЕОРЕМЫ ЭСКОБАРА" + (" (legacy)" if legacy else " (ML: Naive Bayes)"))
+    if legacy:
+        mode = " (legacy)"
+    elif _use_bge:
+        mode = " (BGE: deepvk/USER-bge-m3 + logreg)"
+    else:
+        mode = " (ML: Naive Bayes)"
+    print("  КЛАССИФИКАТОР ТЕОРЕМЫ ЭСКОБАРА" + mode)
     print("=" * 60)
 
     results = []
@@ -196,6 +216,7 @@ def interactive(legacy: bool = False) -> int:
 
 
 def main(argv: list[str]) -> int:
+    global _use_bge
     if "--help" in argv or "-h" in argv:
         print(__doc__)
         return 0
@@ -209,7 +230,8 @@ def main(argv: list[str]) -> int:
             return 2
         return cmd_teach(rest[0], rest[1])
     legacy = "--legacy" in argv
-    args = [a for a in argv if a != "--legacy"]
+    _use_bge = "--bge" in argv
+    args = [a for a in argv if a not in ("--legacy", "--bge")]
     if not args:
         return interactive(legacy=legacy)
     if len(args) < 2:

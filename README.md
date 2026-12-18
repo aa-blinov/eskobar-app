@@ -3,8 +3,11 @@
 «Шо то хуйня, шо это хуйня». Классификатор безальтернативного выбора: когда все
 варианты плохи, правильный ответ — добавить третий, **Эскобар**.
 
-Внутри — настоящий **Multinomial Naive Bayes** на pure Python (без зависимостей):
-word unigrams/bigrams + char trigrams, сглаживание Лапласа, онлайн-дообучение.
+Две модели на выбор:
+- **BGE (по умолчанию в веб-UI):** эмбеддинги `deepvk/USER-bge-m3` (XLM-RoBERTa,
+  sentence-transformers) + logreg-голова на numpy. Честный test **85.6%**.
+- **Naive Bayes:** word/char n-grams на pure Python, без зависимостей. Test 58.9%.
+  Используется как fallback, если torch/sentence-transformers не установлены.
 
 ## Быстрый старт
 
@@ -14,13 +17,31 @@ python server.py          # веб-UI на http://127.0.0.1:8777
 
 Шрифты для UI лежат в `assets/fonts/` (Unbounded + Golos Text, OFL, kirillic + latin).
 
+## BGE-модель (deepvk/USER-bge-m3)
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install sentence-transformers
+python train_bge_head.py    # обучить голову на living-данных (первый раз скачает энкодер ~1.4 ГБ)
+python eval_bge.py          # сравнение NB vs BGE на одном holdout
+```
+
+- `bge_model.py` — frozen эмбеддинги + logreg/kNN голова, кэш эмбеддингов
+- `bge_head.npz` — обученная logreg-голова (12 КБ, в репозитории)
+- `train_bge_head.py` — переобучение головы после новой разметки
+- Сервер выбирает BGE автоматически, если установлены зависимости и есть голова;
+  иначе fallback на Naive Bayes. CLI: `python eskobar.py --bge A B`
+- Честное сравнение на одном живом holdout (90 фраз): **BGE-logreg 85.6%**,
+  BGE-kNN 78.9%, NB 58.9%. Слепое пятно BGE — сарказм без контекста.
+
 ## CLI
 
 ```bash
 python eskobar.py "вариант A" "вариант B"       # классифицировать
 python eskobar.py                                # интерактивный режим
-python eskobar.py --train                        # переобучить модель с нуля
-python eskobar.py --teach "текст" хуйня          # онлайн-дообучение
+python eskobar.py --train                        # переобучить NB-модель с нуля
+python eskobar.py --teach "текст" хуйня          # онлайн-дообучение NB
+python eskobar.py --bge A B                      # BGE-модель (deepvk/USER-bge-m3)
 python eskobar.py --legacy A B                   # старая эвристика без ML
 ```
 
@@ -59,14 +80,18 @@ python eskobar.py --legacy A B                   # старая эвристик
 ## Структура
 
 ```
-eskobar.py        CLI + вердикты
+eskobar.py        CLI + вердикты (NB по умолчанию, --bge для BGE)
 generate_data.py  генератор синтетических кейсов (опция, не для production)
-eval.py           честная оценка: train/val/test на живых данных
+eval.py           честная оценка NB: train/val/test на живых данных
+eval_bge.py       сравнение NB vs BGE-logreg vs BGE-kNN на одном сплите
 model.py          Naive Bayes: fit / partial_fit / predict_proba / save / load
+bge_model.py      BGE эмбеддинги + logreg/kNN голова + кэш эмбеддингов
+train_bge_head.py переобучение BGE-головы на живых данных
 server.py         HTTP-сервер (stdlib) + JSON API + раздача статики
 index.html        UI в стиле необрутализма
 manual_seed.json  ядро ручной разметки (87)
 living_data.json  живые примеры (275): домены, стили, сарказм
+bge_head.npz      обученная BGE logreg-голова
 assets/fonts/     self-hosted шрифты + fonts.css
 ```
 

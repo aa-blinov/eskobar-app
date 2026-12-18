@@ -21,23 +21,40 @@ BASE_DIR = Path(__file__).parent
 INDEX_HTML = BASE_DIR / "index.html"
 DATA_PATH = BASE_DIR / "train_data.json"
 
-_model: NaiveBayesClassifier | None = None
+_model = None
+_model_name: str = ""
 _model_mtime: float = 0.0
 
 
-def get_model() -> NaiveBayesClassifier:
-    """Загружает модель; перезагружает с диска, если model.json изменился
-    (например, дообучение через CLI --teach при работающем сервере)."""
-    global _model, _model_mtime
+def get_model():
+    """Возвращает (model, name). Предпочтение — BGE-голова (deepvk/USER-bge-m3),
+    если установлены зависимости и есть bge_head.npz; иначе Naive Bayes.
+    Перезагружает с диска при изменении файла модели (hot-reload)."""
+    global _model, _model_name, _model_mtime
+
+    bge_head = BASE_DIR / "bge_head.npz"
+    if bge_head.exists():
+        try:
+            from bge_model import BgeClassifier
+            mtime = bge_head.stat().st_mtime
+            if _model is None or _model_name != "bge-logreg" or mtime != _model_mtime:
+                _model = BgeClassifier.load_head(bge_head)
+                _model_name = "bge-logreg"
+                _model_mtime = mtime
+            return _model, _model_name
+        except ImportError:
+            pass  # torch/sentence-transformers не установлены — fallback на NB
+
     mtime = MODEL_PATH.stat().st_mtime if MODEL_PATH.exists() else 0.0
-    if _model is None or mtime != _model_mtime:
+    if _model is None or _model_name != "naive-bayes" or mtime != _model_mtime:
         _model = load_or_train(DATA_PATH, MODEL_PATH)
+        _model_name = "naive-bayes"
         _model_mtime = MODEL_PATH.stat().st_mtime if MODEL_PATH.exists() else 0.0
-    return _model
+    return _model, _model_name
 
 
 def classify_options(options: list[str]) -> dict:
-    model = get_model()
+    model, model_name = get_model()
     results = []
     for opt in options:
         proba = model.predict_proba(opt)
@@ -66,7 +83,8 @@ def classify_options(options: list[str]) -> dict:
         title = "Нормальных вариантов нет"
         lines = ["Рекомендуется добавить вариант 'ЭСКОБАР'."]
 
-    return {"results": results, "kind": kind, "title": title, "lines": lines}
+    return {"results": results, "kind": kind, "title": title, "lines": lines,
+            "model": model_name}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -116,7 +134,14 @@ class Handler(BaseHTTPRequestHandler):
                         "error": f"Нужны option и label из {CLASSES}"
                     }, ensure_ascii=False).encode(), "application/json; charset=utf-8")
                     return
-                model = get_model()
+                model, model_name = get_model()
+                if model_name != "naive-bayes":
+                    self._send(400, json.dumps({
+                        "error": "Сейчас активна BGE-модель; онлайн-дообучение доступно "
+                                 "для Naive Bayes. BGE-голова переобучается скриптом "
+                                 "train_bge_head.py после добавления разметки в living_data.json"
+                    }, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+                    return
                 model.partial_fit(option, label)  # онлайн-дообучение
                 model.save(MODEL_PATH)            # персистим
                 self._send(200, json.dumps({
@@ -136,9 +161,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8777
-    model = get_model()
-    print(f"Модель: документов по классам: {dict(model.class_doc_counts)}, "
-          f"словарь: {len(model.vocabulary)} признаков")
+    model, model_name = get_model()
+    print(f"Активная модель: {model_name}")
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"Эскобар-ML-UIs: http://127.0.0.1:{port}")
     try:
