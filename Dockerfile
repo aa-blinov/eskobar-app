@@ -1,6 +1,6 @@
 # Local server image (Naive Bayes fallback; no torch, small and fast).
 # The public demo is the static GitHub Pages build in web/ — it needs no server.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 COPY requirements.txt ./
